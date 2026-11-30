@@ -117,6 +117,13 @@ const CASOS=[
 ['perdi o acesso de administrador do portfolio',[]],
 ['el marketing no les llega a algunos clientes',['errores']],
 ['hola buenas tardes',[]],
+// OTP a los clientes de la empresa (29 nov 2026) frente al código de registro del número, que sigue siendo "numero".
+['a mis clientes no les llega el codigo de verificacion',['otp']],
+['el codigo de 2 factores no le llega a los clientes',['otp']],
+['meus clientes nao recebem o codigo de autenticacao',['otp']],
+['our users are not receiving the otp',['otp']],
+['no me llega el codigo sms para registrar el numero',['numero']],
+['olvide el pin de dos pasos',['numero']],
 ['gracias por la ayuda',[]],
 ];
 let ok1=0,ok3=0;const fallos=[];

@@ -1,0 +1,52 @@
+// Métricas de uso (29 nov 2026): medir si la herramienta afecta CSAT/DSAT cruzando por número de caso.
+// TR decidió: analista anónimo (un ID por navegador) y el número de caso SÍ se guarda aquí (es un ID interno del caso,
+// no un dato de la cuenta del cliente). Los IDs de cuenta y el texto del cliente nunca entran en un evento.
+// Sin servidor (no hay Apps Script): los eventos se guardan en este navegador y el analista los copia como filas
+// separadas por tabulaciones para pegarlas en una hoja de Google, una vez por turno.
+// shortcut: si el analista borra los datos del navegador antes de copiar, esas filas se pierden; con un destino aprobado, enviarlas solas.
+const MK='waRuta.ev',MCAP=3000,memEv=[];
+// Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
+const VER='2026-11-29';
+// randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
+const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
+let AID='';
+try{AID=localStorage.getItem('waRuta.aid')||'';if(!AID){AID=rid().slice(0,8);localStorage.setItem('waRuta.aid',AID)}}catch(e){AID=AID||rid().slice(0,8)}
+function evGet(){try{return JSON.parse(localStorage.getItem(MK)||'[]')}catch(e){return memEv}}
+function evSet(a){try{localStorage.setItem(MK,JSON.stringify(a.slice(-MCAP)))}catch(e){memEv.splice(0,memEv.length,...a.slice(-MCAP))}}
+// x: 1 cuando la fila ya se copió para la hoja.
+// Envío automático a un Google Form vinculado a la hoja, para que el analista no tenga que pegar (pedido de TR, 29 nov 2026).
+// El formulario tiene UNA pregunta ("fila") que recibe todas las columnas separadas por "|": agregar una columna no obliga
+// a tocar el formulario. En la hoja, =SPLIT(B2;"|";VERDADERO;FALSO) la reparte en MCOLS. Un "|" dentro de un valor se cambia por "/".
+// PRUEBA en cuenta personal de TR (29 nov 2026): solo datos inventados. Para producción, formulario nuevo en la cuenta de la empresa.
+// shortcut: con mode 'no-cors' el navegador no deja leer la respuesta, así que no hay confirmación de que llegó;
+// la cola local y "Copiar filas pendientes" siguen como respaldo hasta medir que el envío no pierde filas.
+// Desactivado hasta tener el formulario de la empresa (TR, 29 nov 2026): con url vacía sendForm no envía nada
+// y las filas quedan pendientes para "Copiar filas pendientes". Formato: url .../forms/d/e/<ID>/formResponse, field 'entry.<N>'.
+const FORM={url:'',field:''};
+const rowPipe=e=>MKEYS.map(k=>cellTsv(k,e[k]).replace(/\|/g,'/')).join('|');
+// Si el envío no falla por red, la fila se da por enviada (x=1) y ya no cuenta como pendiente: así el respaldo manual
+// solo copia lo que no salió y no duplica filas en la hoja. Un rechazo de Google (p. ej. formulario cerrado) no se detecta.
+function sendForm(e){
+  if(!FORM.url)return;
+  fetch(FORM.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[FORM.field]:rowPipe(e)})})
+    .then(()=>{evSet(evGet().map(x=>x.id===e.id?Object.assign(x,{x:1}):x));if(typeof renderLog==='function')renderLog()})
+    .catch(()=>{});
+}
+// Tras cada evento se redibuja el Registro (si app.js ya cargó) para que el contador de filas pendientes no quede atrasado.
+function track(ev,data){
+  // id: quita duplicados entre el formulario y el respaldo manual (un envío que llegó pero no se marcó, o un pegado doble).
+  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:rid(),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);
+  if(typeof renderLog==='function')renderLog();
+}
+const MCOLS=['fecha','analista','evento','tema','caso','idioma','largo','confianza','origen','motivo','comentario','id','version'];
+const MKEYS=['t','aid','ev','tema','caso','idioma','largo','conf','origen','motivo','comentario','id','v'];
+// Fecha local "AAAA-MM-DD HH:MM:SS", que Sheets reconoce como fecha. Tabulaciones y saltos de línea se vuelven espacios
+// porque partirían la fila al pegar; lo que empieza con = + - @ lleva apóstrofo para que Sheets no lo tome como fórmula.
+function cellTsv(k,v){
+  if(k==='t'){const d=new Date(v),p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`}
+  v=String(v??'').replace(/[\t\r\n]+/g,' ').trim();
+  return /^[=+\-@]/.test(v)?"'"+v:v;
+}
+const rowsTsv=list=>list.map(e=>MKEYS.map(k=>cellTsv(k,e[k])).join('\t')).join('\n');
+const pending=()=>evGet().filter(e=>!e.x);
+function markCopied(){evSet(evGet().map(e=>Object.assign(e,{x:1})))}

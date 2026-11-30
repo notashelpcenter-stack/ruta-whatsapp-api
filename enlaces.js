@@ -1,3 +1,5 @@
+// Fecha de revisión global; un tema con campo rev propio la reemplaza (29 nov 2026).
+const REV='2026-11-24';
 const D='https://developers.facebook.com/documentation/business-messaging/whatsapp/';
 const L={
 start:['Guía de inicio de Cloud API',D+'get-started'],
@@ -38,7 +40,8 @@ mige:['Migrar un número entre proveedores (registro integrado, solo modelo ante
 tsv:['Desactivar la verificación en dos pasos del número',D+'business-phone-numbers/phone-numbers#disabling-two-step-verification'],
 arw:['Aviso de resultado de la revisión de cuenta (para desarrolladores)',D+'webhooks/reference/account_review_update/'],
 dn:['Nombre visible: rechazo, apelación y cambio',D+'display-names'],
-ese:['Errores del registro integrado y su solución (para proveedores)',D+'embedded-signup/errors'],
+ese:['Errores del registro integrado y su solución (para proveedores)',D+'embedded-signup/errors']
+,
 coex:['Usar el número en la app WhatsApp Business y en la API (coexistencia)',D+'embedded-signup/onboarding-business-app-users'],
 pn:['Números de teléfono: agregar, verificar y PIN de dos pasos',D+'business-phone-numbers/phone-numbers'],
 tcat:['Categorías de plantillas y revisión de categoría',D+'templates/template-categorization'],
@@ -47,6 +50,9 @@ pul:['Límite de marketing por usuario (error 131049)',D+'templates/marketing-te
 bsuid:['Nombres de usuario e identificador BSUID',D+'business-scoped-user-ids'],
 oba:['Cuenta oficial de empresa (insignia)',D+'official-business-accounts'],
 ame:['Nuevo modelo de cuentas: compartir y mover números',D+'account-model-evolution'],
-st:['Estado de la plataforma (caídas)','https://metastatus.com/whatsapp-business-api']
+st:['Estado de la plataforma (caídas)','https://metastatus.com/whatsapp-business-api'],
+auth:['Plantillas de autenticación (códigos OTP)',D+'templates/authentication-templates/authentication-templates/'],
+ttl:['Tiempo de vida de los mensajes (TTL)',D+'templates/time-to-live/'],
+abp:['Buenas prácticas para autenticar usuarios por WhatsApp',D+'templates/authentication-templates/authentication-best-practices']
 };
 const C=[];

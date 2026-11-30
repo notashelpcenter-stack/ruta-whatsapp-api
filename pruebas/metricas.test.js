@@ -1,0 +1,22 @@
+// Pruebas de metricas.js (29 nov 2026). Uso: node pruebas/metricas.test.js
+// Sin navegador: localStorage no existe, así que metricas.js usa su respaldo en memoria.
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const src=fs.readFileSync(path.join(__dirname,'..','metricas.js'),'utf8');
+const M=new Function('fetch',src+';FORM.url="";return {track,pending,markCopied,rowsTsv,cellTsv,rowPipe,MCOLS,MKEYS}')(()=>Promise.resolve());
+assert.strictEqual(M.MCOLS.length,M.MKEYS.length,'columnas y claves alineadas');
+assert.strictEqual(M.cellTsv('comentario','a\tb\nc'),'a b c','tabulaciones y saltos no parten la fila');
+assert.strictEqual(M.cellTsv('comentario','=HYPERLINK("x")'),"'=HYPERLINK(\"x\")",'fórmula neutralizada');
+for(const c of ['+1','-1','@a'])assert.ok(M.cellTsv('comentario',c).startsWith("'"),'fórmula '+c);
+assert.match(M.cellTsv('t','2026-11-29T23:00:00.000Z'),/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/,'fecha legible por Sheets');
+M.track('nota',{tema:'plantillas',caso:'CS-1'});M.track('abrir',{});
+const rows=M.rowsTsv(M.pending()).split('\n');
+assert.strictEqual(rows.length,2);assert.strictEqual(rows[0].split('\t').length,M.MCOLS.length,'una celda por columna');
+assert.strictEqual(rows[0].split('\t')[4],'CS-1','número de caso en su columna');
+M.markCopied();assert.strictEqual(M.pending().length,0,'copiadas dejan de estar pendientes');
+const p=M.rowPipe({t:'2026-11-29T23:00:00Z',ev:'no_resuelto',comentario:'a|b'}).split('|');
+assert.strictEqual(p.length,M.MCOLS.length,'una parte por columna aunque el comentario traiga |');
+console.log('metricas.test: OK');
+// id por evento para quitar duplicados entre el formulario y el respaldo manual; v separa pruebas de producción (29 nov 2026)
+{M.track('respuesta',{tema:'otp',caso:'1234567'});M.track('respuesta',{tema:'otp',caso:'1234567'});const a=M.pending();assert.strictEqual(a.length,2);assert.ok(a.every(e=>e.id&&e.v),'cada evento lleva id y versión');
+assert.strictEqual(new Set(a.map(e=>e.id)).size,a.length,'ids únicos');
+assert.ok(M.MKEYS.includes('id')&&M.MKEYS.includes('v'),'id y versión van en la fila');}
