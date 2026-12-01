@@ -6,7 +6,7 @@
 // shortcut: si el analista borra los datos del navegador antes de copiar, esas filas se pierden; con un destino aprobado, enviarlas solas.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-11-30';
+const VER='2026-11-30b';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';

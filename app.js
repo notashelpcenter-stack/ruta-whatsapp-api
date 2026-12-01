@@ -229,7 +229,7 @@ document.addEventListener('click',e=>{
   // Enlace de comunidad: entra a la nota marcado como no oficial, porque QA revisa qué enlaces se dieron.
   if(b.dataset.cu){copy(b.dataset.cu,$('t1'),tr('lcopied'));manL.set(b.dataset.cu,b.dataset.ct);renderNote();return}
   if(b.id==='cp'){const id=cur,R={tema:id,caso:$('ncase').value.trim(),idioma:lang,largo:len==='s'&&RS[id]?'corta':'completa',conf:conf||'',origen:pick};
-    copy($('reply').textContent,$('t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
+    copy($('reply').textContent,$('t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);if(!evGet().some(e=>e.ev==='respuesta'&&e.tema===id&&e.caso===R.caso))track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
   if(b.id==='nadd'){$('nassets').insertAdjacentHTML('beforeend',assetRow());arows().pop().querySelector('select').focus();return}
   if(b.dataset.rm!==undefined){const r=b.closest('.arow');if(arows().length>1){r.remove();$('nadd').focus()}else renderAssets([['','']]);$('nprev').textContent=noteText();return}
   if(b.id==='nla'){addLink();return}
@@ -243,7 +243,8 @@ document.addEventListener('click',e=>{
 const FK='waRuta.flags',memLog={};
 function getLog(k='waRuta.log'){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return memLog[k]||[]}}
 function setLog(a,k='waRuta.log'){memLog[k]=a;try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
-// Se registra una vez por tema y por caso; pegar un mensaje nuevo cuenta como caso nuevo.
+// Se registra una vez por tema y por caso; pegar un mensaje nuevo cuenta como caso nuevo. El evento "respuesta" también
+// se busca en el historial guardado: recargar la página vaciaba logged y mandaba la misma fila otra vez (TR, 30 nov 2026).
 // shortcut: si el analista escribe el mensaje a mano sin "Nuevo caso" ni pegar, un mismo tema no se vuelve a contar.
 const logged=new Set(),flagged=new Set();
 // pick: cómo se eligió el tema (auto, manual o parecido); lastR: la última respuesta copiada, para la fila de la nota.
