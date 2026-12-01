@@ -6,7 +6,7 @@
 // shortcut: si el analista borra los datos del navegador antes de copiar, esas filas se pierden; con un destino aprobado, enviarlas solas.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-11-29b';
+const VER='2026-11-30';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -20,9 +20,9 @@ function evSet(a){try{localStorage.setItem(MK,JSON.stringify(a.slice(-MCAP)))}ca
 // PRUEBA en cuenta personal de TR (29 nov 2026): solo datos inventados. Para producción, formulario nuevo en la cuenta de la empresa.
 // shortcut: con mode 'no-cors' el navegador no deja leer la respuesta, así que no hay confirmación de que llegó;
 // la cola local y "Copiar filas pendientes" siguen como respaldo hasta medir que el envío no pierde filas.
-// Desactivado hasta tener el formulario de la empresa (TR, 29 nov 2026): con url vacía sendForm no envía nada
-// y las filas quedan pendientes para "Copiar filas pendientes". Formato: url .../forms/d/e/<ID>/formResponse, field 'entry.<N>'.
-const FORM={url:'',field:''};
+// Formulario de la cuenta Workspace de la empresa (TR, 30 nov 2026). Respuestas abiertas a "cualquiera con el enlace":
+// con restricción de dominio el envío no-cors no lleva sesión y se perdería sin aviso. Vacía url para desactivar el envío.
+const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfyXXsJfp1_QZpi1OUwhNVlVUIS5yOqGO6iW8kOx0p8ILHZIw/formResponse',field:'entry.1322133025'};
 const rowPipe=e=>MKEYS.map(k=>cellTsv(k,e[k]).replace(/\|/g,'/')).join('|');
 // Si el envío no falla por red, la fila se da por enviada (x=1) y ya no cuenta como pendiente: así el respaldo manual
 // solo copia lo que no salió y no duplica filas en la hoja. Un rechazo de Google (p. ej. formulario cerrado) no se detecta.
