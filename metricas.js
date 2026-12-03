@@ -1,12 +1,11 @@
 // Métricas de uso (29 nov 2026): medir si la herramienta afecta CSAT/DSAT cruzando por número de caso.
 // TR decidió: analista anónimo (un ID por navegador) y el número de caso SÍ se guarda aquí (es un ID interno del caso,
 // no un dato de la cuenta del cliente). Los IDs de cuenta y el texto del cliente nunca entran en un evento.
-// Sin servidor (no hay Apps Script): los eventos se guardan en este navegador y el analista los copia como filas
-// separadas por tabulaciones para pegarlas en una hoja de Google, una vez por turno.
-// shortcut: si el analista borra los datos del navegador antes de copiar, esas filas se pierden; con un destino aprobado, enviarlas solas.
+// Cada evento se envía solo al formulario de la empresa (abajo); la cola de este navegador y "Copiar filas pendientes"
+// quedan como respaldo por si el envío falla.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-02b';
+const VER='2026-12-02c';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -19,7 +18,6 @@ function evSet(a){try{localStorage.setItem(MK,JSON.stringify(a.slice(-MCAP)))}ca
 // Envío automático a un Google Form vinculado a la hoja, para que el analista no tenga que pegar (pedido de TR, 29 nov 2026).
 // El formulario tiene UNA pregunta ("fila") que recibe todas las columnas separadas por "|": agregar una columna no obliga
 // a tocar el formulario. En la hoja, =SPLIT(B2;"|";VERDADERO;FALSO) la reparte en MCOLS. Un "|" dentro de un valor se cambia por "/".
-// PRUEBA en cuenta personal de TR (29 nov 2026): solo datos inventados. Para producción, formulario nuevo en la cuenta de la empresa.
 // shortcut: con mode 'no-cors' el navegador no deja leer la respuesta, así que no hay confirmación de que llegó;
 // la cola local y "Copiar filas pendientes" siguen como respaldo hasta medir que el envío no pierde filas.
 // Formulario de la cuenta Workspace de la empresa (TR, 30 nov 2026). Respuestas abiertas a "cualquiera con el enlace":
@@ -37,8 +35,8 @@ function sendForm(e){
 // Tras cada evento se redibuja el Registro (si app.js ya cargó) para que el contador de filas pendientes no quede atrasado.
 // Los eventos ya enviados (x=1) se guardan 7 días: alcanzan para no duplicar la fila "respuesta" al recargar y no dejan
 // meses de números de caso en el navegador (auditoría 2 dic 2026). Los pendientes no se tocan: son el respaldo.
-const KEEP=7*864e5;
-try{const a=evGet(),now=Date.now(),b=a.filter(e=>!e.x||now-Date.parse(e.t)<KEEP).map(({comentario,...e})=>e);if(b.length!==a.length||a.some(e=>'comentario' in e))evSet(b)}catch(e){}
+const KEEP=7*864e5,KEEP_P=30*864e5;
+try{const a=evGet(),now=Date.now(),b=a.filter(e=>now-Date.parse(e.t)<(e.x?KEEP:KEEP_P)).map(({comentario,...e})=>e);if(b.length!==a.length||a.some(e=>'comentario' in e))evSet(b)}catch(e){}
 function track(ev,data){
   // id: quita duplicados entre el formulario y el respaldo manual (un envío que llegó pero no se marcó, o un pegado doble).
   const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:rid(),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);

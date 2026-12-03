@@ -25,9 +25,9 @@ assert.ok(M.MKEYS.includes('id')&&M.MKEYS.includes('v'),'id y versión van en la
 const ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
 const L=new Function('fetch','localStorage',src+';FORM.url="";return {pending}')(()=>Promise.resolve(),ls);
 assert.ok(!('comentario' in L.pending()[0]),'comentario viejo borrado');assert.ok(!st['waRuta.ev'].includes('555'),'tampoco en el almacenamiento');}
-// Enviados de más de 7 días se borran al cargar; pendientes y enviados recientes se quedan (auditoría 2 dic 2026).
+// Al cargar se borran los enviados de más de 7 días y los pendientes de más de 30; el resto se queda (auditoría 2 dic 2026).
 {const d=n=>new Date(Date.now()-n*864e5).toISOString();
-const st={'waRuta.ev':JSON.stringify([{id:'viejo',t:d(8),x:1},{id:'pendViejo',t:d(30),x:0},{id:'reciente',t:d(1),x:1}])};
+const st={'waRuta.ev':JSON.stringify([{id:'viejo',t:d(8),x:1},{id:'pendViejo',t:d(31),x:0},{id:'pend',t:d(29),x:0},{id:'reciente',t:d(1),x:1}])};
 const ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
 new Function('fetch','localStorage',src+';FORM.url=""')(()=>Promise.resolve(),ls);
-assert.deepStrictEqual(JSON.parse(st['waRuta.ev']).map(e=>e.id),['pendViejo','reciente'],'solo se borra el enviado viejo');}
+assert.deepStrictEqual(JSON.parse(st['waRuta.ev']).map(e=>e.id),['pend','reciente'],'se borran el enviado de 8 días y el pendiente de 31');}
