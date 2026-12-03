@@ -6,7 +6,7 @@
 // shortcut: si el analista borra los datos del navegador antes de copiar, esas filas se pierden; con un destino aprobado, enviarlas solas.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-02a';
+const VER='2026-12-02b';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -35,7 +35,10 @@ function sendForm(e){
     .catch(()=>{});
 }
 // Tras cada evento se redibuja el Registro (si app.js ya cargó) para que el contador de filas pendientes no quede atrasado.
-try{const a=evGet();if(a.some(e=>'comentario' in e))evSet(a.map(({comentario,...e})=>e))}catch(e){}
+// Los eventos ya enviados (x=1) se guardan 7 días: alcanzan para no duplicar la fila "respuesta" al recargar y no dejan
+// meses de números de caso en el navegador (auditoría 2 dic 2026). Los pendientes no se tocan: son el respaldo.
+const KEEP=7*864e5;
+try{const a=evGet(),now=Date.now(),b=a.filter(e=>!e.x||now-Date.parse(e.t)<KEEP).map(({comentario,...e})=>e);if(b.length!==a.length||a.some(e=>'comentario' in e))evSet(b)}catch(e){}
 function track(ev,data){
   // id: quita duplicados entre el formulario y el respaldo manual (un envío que llegó pero no se marcó, o un pegado doble).
   const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:rid(),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);
