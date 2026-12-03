@@ -20,3 +20,8 @@ console.log('metricas.test: OK');
 {M.track('respuesta',{tema:'otp',caso:'1234567'});M.track('respuesta',{tema:'otp',caso:'1234567'});const a=M.pending();assert.strictEqual(a.length,2);assert.ok(a.every(e=>e.id&&e.v),'cada evento lleva id y versión');
 assert.strictEqual(new Set(a.map(e=>e.id)).size,a.length,'ids únicos');
 assert.ok(M.MKEYS.includes('id')&&M.MKEYS.includes('v'),'id y versión van en la fila');}
+// Sin comentario libre desde el 2 dic 2026: al cargar se borran los que quedaron guardados, así no salen en un envío pendiente.
+{const st={'waRuta.ev':JSON.stringify([{t:'2026-12-01T10:00:00Z',ev:'no_resuelto',caso:'1234567',comentario:'tel 5551234567'}])};
+const ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
+const L=new Function('fetch','localStorage',src+';FORM.url="";return {pending}')(()=>Promise.resolve(),ls);
+assert.ok(!('comentario' in L.pending()[0]),'comentario viejo borrado');assert.ok(!st['waRuta.ev'].includes('555'),'tampoco en el almacenamiento');}

@@ -249,25 +249,25 @@ function setLog(a,k='waRuta.log'){memLog[k]=a;try{localStorage.setItem(k,JSON.st
 const logged=new Set(),flagged=new Set();
 // pick: cómo se eligió el tema (auto, manual o parecido); lastR: la última respuesta copiada, para la fila de la nota.
 let pick='auto',lastR=null;
-// "No resuelto" pide motivo y comentario del analista (pedido de TR, 29 nov 2026). El motivo se guarda siempre en
+// "No resuelto" pide solo un motivo de una lista cerrada y el número de caso. Sin comentario libre desde el 2 dic 2026
+// (TR, antes de la revisión de seguridad con TI): el texto libre podía llevar datos del cliente a la hoja. El motivo se guarda siempre en
 // español para que la hoja no mezcle idiomas según la interfaz de cada analista.
 function flag(b){
   const box=b.parentElement,k=b.dataset.flag==='none'?'':cur||'';
   if(flagged.has(k)){box.querySelector('.toast').textContent=tr('flagdup');return}
   box.outerHTML=`<form class="fform" data-k="${esc(k)}" aria-label="${tr('flag')}"><label>${tr('fmot')}<select name="m"><option value="">${tr('pick')}</option>${tr('mots').map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('')}</select></label>
-<label>${tr('fcom')}<textarea name="c" maxlength="300"></textarea></label>
 <div class="row"><button class="main">${tr('fsend')}</button><button type="button" data-fx>${tr('fcancel')}</button><span class="toast" role="status"></span></div></form>`;
   document.querySelector('.fform select').focus();
 }
 document.addEventListener('submit',e=>{
   const f=e.target.closest('.fform');if(!f)return;e.preventDefault();
-  const m=f.m.value,c=f.c.value.trim(),k=f.dataset.k;
-  f.m.setAttribute('aria-invalid',!m);f.c.setAttribute('aria-invalid',c.length<5);
-  if(!m||c.length<5){f.querySelector('.toast').textContent=tr('fneed');(m?f.c:f.m).focus();return}
+  const m=f.m.value,k=f.dataset.k;
+  f.m.setAttribute('aria-invalid',!m);
+  if(!m){f.querySelector('.toast').textContent=tr('fneed');f.m.focus();return}
   // Sin número válido el "no resuelto" no se cruza con el DSAT, y es el evento que más importa (auditoría 29 nov 2026).
   if(!caseOk()){f.querySelector('.toast').textContent=tr('ncreq');$('ncase').setAttribute('aria-invalid',true);$('ncase').focus();return}
   flagged.add(k);const a=getLog(FK);a.push({t:new Date().toISOString(),c:k});setLog(a,FK);
-  track('no_resuelto',{tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m],comentario:c});renderLog();
+  track('no_resuelto',{tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m]});renderLog();
   f.outerHTML=`<p class="toast" role="status">${tr('flagok')}</p>`;
 });
 const noteDirty=()=>['nrol','nui'].some(id=>$(id).value.trim())||arows().some(r=>r.querySelector('input').value.trim())||whyEd;

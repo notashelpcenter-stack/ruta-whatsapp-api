@@ -47,11 +47,11 @@ Object.assign(ST,{lmsg:'Passo 1: Mensagem do cliente',h2n:'Passo 2: Nota interna
 hintn:'Abre sozinha quando você copia a resposta. Tudo é obrigatório, exceto os links manuais; os links são marcados sozinhos quando você copia a resposta ou um link. Ao copiar a nota, tudo fica limpo para o próximo cliente. Os IDs e o número do caso não são salvos.',
 leadb:'Cada vez que você copia uma resposta, o caso fica salvo aqui, só neste navegador. Os marcados como «falta tema ou não serviu» vão à parte. Copie o CSV, cole no Excel e leve ao seu supervisor: com volume e temas em mãos dá para pedir a correção do roteamento.'});
 // Métricas para Google Sheets y formulario de "no resuelto" (29 nov 2026).
-Object.assign(T.es,{fmot:'Motivo',fcom:'Comentario (sin datos del cliente)',fsend:'Registrar',fcancel:'Cancelar',fneed:'Elige un motivo y escribe un comentario de al menos 5 letras.',
-mots:['Falta el tema en la herramienta','El tema sugerido era incorrecto','La respuesta no le sirvió al cliente','Enlace roto o desactualizado','El cliente insistió o pidió escalar','Otro'],
+Object.assign(T.es,{fmot:'Motivo',fsend:'Registrar',fcancel:'Cancelar',fneed:'Elige un motivo.',
+mots:['Falta el tema en la herramienta','El tema sugerido era incorrecto','La respuesta no le sirvió al cliente','A la respuesta le faltan pasos o información','Enlace roto o desactualizado','El caso necesita escalarse (N2 o Meta)','El cliente insistió o pidió escalar','Ninguno de los anteriores'],
 mcopy:'Copiar filas pendientes ({n})',mok:'{n} filas copiadas: pégalas en la primera fila vacía de la hoja.',mnone:'No hay filas pendientes.',mallok:'Todas las filas copiadas.',mheadok:'Encabezado copiado.'});
-Object.assign(T.pt,{fmot:'Motivo',fcom:'Comentário (sem dados do cliente)',fsend:'Registrar',fcancel:'Cancelar',fneed:'Escolha um motivo e escreva um comentário de pelo menos 5 letras.',
-mots:['Falta o tema na ferramenta','O tema sugerido estava errado','A resposta não serviu para o cliente','Link quebrado ou desatualizado','O cliente insistiu ou pediu para escalar','Outro'],
+Object.assign(T.pt,{fmot:'Motivo',fsend:'Registrar',fcancel:'Cancelar',fneed:'Escolha um motivo.',
+mots:['Falta o tema na ferramenta','O tema sugerido estava errado','A resposta não serviu para o cliente','Faltam passos ou informação na resposta','Link quebrado ou desatualizado','O caso precisa ser escalado (N2 ou Meta)','O cliente insistiu ou pediu para escalar','Nenhum dos anteriores'],
 mcopy:'Copiar linhas pendentes ({n})',mok:'{n} linhas copiadas: cole na primeira linha vazia da planilha.',mnone:'Não há linhas pendentes.',mallok:'Todas as linhas copiadas.',mheadok:'Cabeçalho copiado.'});
 Object.assign(ST,{hmet:'Métricas de uso',mall:'Copiar tudo de novo',mhead:'Copiar cabeçalho',
 hintm:'Cada uso é enviado sozinho para a planilha da equipe. Se um envio falhar (por exemplo, sem internet), fica pendente aqui: clique em «Copiar linhas pendentes» e cole na primeira linha vazia da aba de backup. Não inclui o texto do cliente nem IDs de conta; inclui o número do caso, para cruzar com a pesquisa CSAT/DSAT. Não apague os dados do navegador antes de copiar.',
