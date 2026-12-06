@@ -69,13 +69,15 @@ function newCase(done){
 }
 // Troubleshooting de la comunidad: va después de la ruta oficial, con aviso fijo y plegado por problema,
 // para que no se confunda con la respuesta de Meta (pedido de TR, 25 nov 2026).
+// Desde el 6 dic 2026 la parte de comunidad es solo guía: sus enlaces no tienen botón de copiar y no se le pasan al cliente.
+// Los de Meta sí se copian y entran a la nota marcados [Meta], porque QA revisa qué enlaces se dieron.
 function comBlock(id){
   const cm=COM[id];if(!cm)return'';
   return `<section class="com" aria-labelledby="comh"><h3 id="comh">${tr('comH')}</h3>
 <p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p>
 ${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol>${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
 <p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(x.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
-<ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a><button type="button" data-cu="${esc(u)}" data-ct="${esc((o?'[Meta]':tr('comTag'))+' '+t)}">${tr('cl')}</button></li>`).join('')}</ul></details>`).join('')}</section>`;
+<ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>${o?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
 }
 // Plantilla de la respuesta visible: la corta si el tema la tiene y el analista la eligió; si no, la completa.
 const replyTpl=c=>len==='s'&&RS[c.id]?RS[c.id][lang]:c.r[lang];
@@ -118,14 +120,15 @@ ${comBlock(c.id)}`;
 // Nota interna: los IDs son datos de cuenta del cliente, por eso viven solo en memoria y nunca en localStorage.
 // Varios activos por caso, rol a mano y enlaces manuales (pedido de TR, 25 nov 2026).
 let usedL=new Set(),manL=new Map(),whyEd=false;
+// Activos e ID del usuario: la herramienta ya no los pide; la nota lleva el tipo y un espacio que el analista completa en el caso (6 dic 2026).
 // El número de caso sale en la nota y queda en las métricas para cruzarlo con CSAT/DSAT; los IDs de cuenta no se guardan (29 nov 2026).
-const NREQ=['ncase','nrol','nui','nwhy'];
+const NREQ=['ncase','nrol','nwhy'];
 const arows=()=>[...document.querySelectorAll('#nassets .arow')];
-const aval=r=>[r.querySelector('select').value,r.querySelector('input').value];
-function assetRow([t,v]=['','']){
-  return `<div class="arow"><select aria-label="${tr('at')}"><option value="">${tr('pick')}</option>${tr('ats').map((o,i)=>`<option value="${i}"${String(i)===t?' selected':''}>${esc(o)}</option>`).join('')}</select><input type="text" aria-label="${tr('ai')}" placeholder="${tr('ai')}" autocomplete="off" value="${esc(v)}"><button type="button" data-rm>${tr('rm')}</button></div>`;
+const aval=r=>r.querySelector('select').value;
+function assetRow(t=''){
+  return `<div class="arow"><select aria-label="${tr('at')}"><option value="">${tr('pick')}</option>${tr('ats').map((o,i)=>`<option value="${i}"${String(i)===t?' selected':''}>${esc(o)}</option>`).join('')}</select><button type="button" data-rm>${tr('rm')}</button></div>`;
 }
-function renderAssets(list){list=list||arows().map(aval);$('nassets').innerHTML=(list.length?list:[['','']]).map(assetRow).join('')}
+function renderAssets(list){list=list||arows().map(aval);$('nassets').innerHTML=(list.length?list:['']).map(assetRow).join('')}
 function renderNote(){
   const c=C.find(x=>x.id===cur),keys=[...new Set([...usedL,...(c?c.links:[])])];
   $('nlinks').innerHTML=keys.length||manL.size?keys.map(k=>`<label class="chk"><input type="checkbox" data-nk="${k}"${usedL.has(k)?' checked':''}> ${esc(lab(k))}</label>`).join('')+[...manL].map(([u,t])=>`<label class="chk"><input type="checkbox" data-nm="${esc(u)}" checked> ${esc(t||u)}</label>`).join(''):`<p class="hint">${tr('nnol')}</p>`;
@@ -134,13 +137,13 @@ function renderNote(){
 }
 function noteText(){
   const c=C.find(x=>x.id===cur),v=id=>$(id).value.trim();
-  const as=arows().map(r=>{const s=r.querySelector('select'),i=r.querySelector('input').value.trim();return s.value&&i?`- ${s.selectedOptions[0].text}: ${i}`:''}).filter(Boolean);
+  const as=arows().map(r=>{const s=r.querySelector('select');return s.value?`- ${s.selectedOptions[0].text}: ${tr('nfill')}`:''}).filter(Boolean);
   const lk=[...[...usedL].map(k=>`- ${lab(k)}: ${L[k][1]}`),...[...manL].map(([u,t])=>`- ${t?t+': ':''}${u}`)];
   return [tr('nh'),
     `${tr('ncasen')}: ${v('ncase')||'—'}`,
     `${tr('nasset')}:`+(as.length?'\n'+as.join('\n'):' —'),
     `${tr('nrole')}: ${v('nrol')||'—'}`,
-    `${tr('nuid')}: ${v('nui')||'—'}`,
+    `${tr('nuid')}: ${tr('nfill')}`,
     `${tr('ntopic')}: ${c?F(c,'t'):'—'}`,
     `${tr('nlk')}:`+(lk.length?'\n'+lk.join('\n'):' —'),
     `${tr('nwhy')}: ${v('nwhy')||'—'}`].join('\n');
@@ -148,10 +151,9 @@ function noteText(){
 function copyNote(){
   const miss=NREQ.filter(id=>!$(id).value.trim()||(id==='ncase'&&!caseOk()));
   NREQ.forEach(id=>$(id).setAttribute('aria-invalid',miss.includes(id)));
-  // Activos: una fila a medias es un error; si no hay ninguna completa, se marca la primera.
-  const rs=arows(),full=rs.some(r=>aval(r).every(x=>x.trim()));let badA=!full;
-  rs.forEach((r,n)=>{const [t,v]=aval(r).map(x=>x.trim()),half=!!t!==!!v,need=half||(!full&&n===0);
-    if(half)badA=true;r.querySelector('select').setAttribute('aria-invalid',need&&!t);r.querySelector('input').setAttribute('aria-invalid',need&&!v)});
+  // Activos: basta con un tipo elegido; las filas vacías de más no salen en la nota. Sin ninguno, se marca la primera.
+  const rs=arows(),badA=!rs.some(aval);
+  rs.forEach((r,n)=>r.querySelector('select').setAttribute('aria-invalid',badA&&n===0));
   const names=miss.map(id=>document.querySelector(`label[for=${id}]`).textContent);
   if(badA)names.splice(miss.includes('ncase')?1:0,0,tr('nasset')); // en el orden de la pantalla
   if(!usedL.size&&!manL.size)names.push(tr('nlk'));
@@ -174,9 +176,9 @@ function addLink(){
   manL.set(u,$('nll').value.trim());$('nlu').value='';$('nll').value='';$('nlu').removeAttribute('aria-invalid');m.textContent='';renderNote();
 }
 function clearNote(){
-  renderAssets([['','']]);
+  renderAssets(['']);
   // El número de caso vive en el Paso 1: «Limpiar nota» no lo borra; solo «Nuevo caso».
-  ['nrol','nui','nlu','nll'].forEach(id=>{$(id).value='';$(id).removeAttribute('aria-invalid')});
+  ['nrol','nlu','nll'].forEach(id=>{$(id).value='';$(id).removeAttribute('aria-invalid')});
   $('nwhy').removeAttribute('aria-invalid');
   usedL.clear();manL.clear();whyEd=false;$('nmsg').textContent='';renderNote();
 }
@@ -226,12 +228,11 @@ document.addEventListener('click',e=>{
     if(noteDirty()&&!b.dataset.sure){b.dataset.sure='1';b.textContent=tr('newsure');setTimeout(()=>{delete b.dataset.sure;b.textContent=tr('newc')},4000);return}
     delete b.dataset.sure;b.textContent=tr('newc');newCase();return}
   if(b.dataset.u){copy(b.dataset.u,$('t1'),tr('lcopied'));usedL.add(b.dataset.k);renderNote();return}
-  // Enlace de comunidad: entra a la nota marcado como no oficial, porque QA revisa qué enlaces se dieron.
   if(b.dataset.cu){copy(b.dataset.cu,$('t1'),tr('lcopied'));manL.set(b.dataset.cu,b.dataset.ct);renderNote();return}
   if(b.id==='cp'){const id=cur,R={tema:id,caso:$('ncase').value.trim(),idioma:lang,largo:len==='s'&&RS[id]?'corta':'completa',conf:conf||'',origen:pick};
     copy($('reply').textContent,$('t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);if(!evGet().some(e=>e.ev==='respuesta'&&e.tema===id&&e.caso===R.caso))track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
   if(b.id==='nadd'){$('nassets').insertAdjacentHTML('beforeend',assetRow());arows().pop().querySelector('select').focus();return}
-  if(b.dataset.rm!==undefined){const r=b.closest('.arow');if(arows().length>1){r.remove();$('nadd').focus()}else renderAssets([['','']]);$('nprev').textContent=noteText();return}
+  if(b.dataset.rm!==undefined){const r=b.closest('.arow');if(arows().length>1){r.remove();$('nadd').focus()}else renderAssets(['']);$('nprev').textContent=noteText();return}
   if(b.id==='nla'){addLink();return}
   if(b.id==='ncp'){copyNote();return}
   if(b.id==='nclr'){clearNote();return}
@@ -270,7 +271,7 @@ document.addEventListener('submit',e=>{
   track('no_resuelto',{tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m]});renderLog();
   f.outerHTML=`<p class="toast" role="status">${tr('flagok')}</p>`;
 });
-const noteDirty=()=>['nrol','nui'].some(id=>$(id).value.trim())||arows().some(r=>r.querySelector('input').value.trim())||whyEd;
+const noteDirty=()=>!!$('nrol').value.trim()||arows().some(aval)||whyEd;
 function openCodes(q){if(q){$('code').value=q;autoCode=true;renderCodes()}$('codesec').showModal()}
 function addLog(id){const a=getLog();a.push({t:new Date().toISOString(),c:id});setLog(a);renderLog()}
 function renderLog(){

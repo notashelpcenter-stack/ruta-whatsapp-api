@@ -103,8 +103,8 @@ footer p{margin:0 0 6px;max-width:90ch}
 .ngrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px}
 fieldset{border:0;padding:0;margin:0 0 14px}
 legend{font-weight:600;padding:0;margin-bottom:6px}
-.arow{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 6.5rem;gap:8px;margin-bottom:8px}
-.ahead{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) 6.5rem;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:8px;margin-bottom:8px}
+.ahead{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:8px;font-size:13px;color:var(--mute);margin-bottom:4px}
 .mlink{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-top:10px}
 .mlink>div:first-child{grid-column:1/-1}
 #nprev{max-height:14em;overflow:auto}
@@ -134,7 +134,7 @@ dialog.side{margin:0 0 0 auto;height:100dvh;max-height:none;width:min(1000px,100
 dialog.side::backdrop{background:rgb(0 0 0/.45)}
 .dhead{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
 @media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr);grid-template-areas:"msg" "route" "note";grid-template-rows:auto}}
-@media(max-width:600px){.ngrid{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr) 6.5rem}header .lead{display:none}.stack tr{border-bottom:1px solid var(--line)}.arow select{grid-column:1/-1}.mlink{grid-template-columns:minmax(0,1fr)}.mlink button{justify-self:start}.ahead{display:none}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}
+@media(max-width:600px){.ngrid{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr) 6.5rem}header .lead{display:none}.stack tr{border-bottom:1px solid var(--line)}.mlink{grid-template-columns:minmax(0,1fr)}.mlink button{justify-self:start}.ahead{display:none}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -153,7 +153,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <h1 data-i="h1">Ruta WhatsApp API: orientar bien, sin adivinar</h1>
 </div>
 <div class="hact">
-<nav aria-label="Secciones" id="nav"><a href="#notesec" data-i="nv1">Nota interna</a><a href="#codesec" data-dlg data-i="nv2">Códigos de error</a><a href="#logsec" data-i="nv3">Registro</a></nav>
+<nav aria-label="Secciones" id="nav"><a href="#notesec" data-i="nv1">Nota interna</a><a href="#codesec" data-dlg data-i="nv2">Códigos de error</a></nav>
 <button type="button" id="theme">Modo oscuro</button>
 <button type="button" id="uilang">Ver em português</button>
 </div>
@@ -168,7 +168,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <div class="panel" id="pmsg">
 <div class="lrow"><label for="msg" data-i="lmsg">Paso 1: Mensaje del cliente</label><button type="button" id="newc">Nuevo caso</button></div>
 <textarea id="msg" data-p="msg" placeholder="Ej.: mi plantilla fue rechazada y no sé por qué / meu número foi bloqueado na API / error 131047"></textarea>
-<div class="casew"><label for="ncase" data-i="lncase">Número de caso</label><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números, 6 dígitos o más. Obligatorio para ver y copiar la respuesta. Con él se mide si la herramienta mejora la encuesta del cliente. La nota interna usa este mismo número.</p></div>
+<div class="casew"><label for="ncase" data-i="lncase">Número de caso</label><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números, 6 dígitos o más. Obligatorio para ver y copiar la respuesta. La nota interna usa este mismo número.</p></div>
 <p class="hint" data-i="hint1">Funciona en español, portugués e inglés. Si el mensaje trae un número de error, arriba aparece qué significa.</p>
 <h2 class="sub" data-i="hsug">Temas sugeridos</h2>
 <div class="cats" id="sug"><span class="hint">Escribe o pega un mensaje para ver sugerencias.</span></div>
@@ -182,16 +182,15 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 
 <section class="panel" id="notesec" aria-labelledby="h2n">
 <details id="notebox"><summary><h2 id="h2n" data-i="h2n">Paso 2: Nota interna</h2></summary>
-<p class="hint" style="margin:10px 0 14px" data-i="hintn">Se abre sola al copiar la respuesta. Todo es obligatorio salvo los enlaces manuales; los enlaces se marcan solos cuando copias la respuesta o un enlace. Al copiar la nota, todo queda limpio para el siguiente cliente. Los IDs de cuenta no se guardan; el número de caso queda en las métricas para cruzarlo con la encuesta.</p>
+<p class="hint" style="margin:10px 0 14px" data-i="hintn">Se abre sola al copiar la respuesta. Todo es obligatorio salvo los enlaces manuales; los enlaces se marcan solos cuando copias la respuesta o un enlace. Elige solo el tipo de activo: la herramienta no pide IDs de activos ni del usuario. La nota sale con «[completar en el caso]» para que lo completes en el interno del caso. Al copiar la nota, todo queda limpio para el siguiente cliente.</p>
 <fieldset>
 <legend data-i="lnas">Activos consultados</legend>
-<div class="ahead" aria-hidden="true"><span data-i="lat">Tipo de activo</span><span data-i="lai">ID del activo</span><span></span></div>
+<div class="ahead" aria-hidden="true"><span data-i="lat">Tipo de activo</span><span></span></div>
 <div id="nassets"></div>
 <button type="button" id="nadd" data-i="nadd">Agregar otro activo</button>
 </fieldset>
 <div class="ngrid">
 <div><label for="nrol" data-i="lnrol">Rol del usuario</label><input type="text" id="nrol" list="roles" data-p="rol" autocomplete="off" placeholder="Ej.: administrador del portfolio"><datalist id="roles"></datalist></div>
-<div><label for="nui" data-i="lnui">ID del usuario</label><input type="text" id="nui" autocomplete="off"></div>
 </div>
 <h3 data-i="hnl">Enlaces utilizados</h3>
 <div id="nlinks"></div>
@@ -204,7 +203,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <textarea id="nwhy" style="min-height:80px"></textarea>
 <h3 data-i="hnp">Vista previa de la nota</h3>
 <div class="reply" id="nprev"></div>
-<div class="row"><button type="button" class="main" id="ncp" data-i="ncp">Copiar nota y registrar</button><button type="button" id="nclr" data-i="nclr">Limpiar nota</button><span class="toast" id="nmsg" role="status"></span></div>
+<div class="row"><button type="button" class="main" id="ncp" data-i="ncp">Copiar nota</button><button type="button" id="nclr" data-i="nclr">Limpiar nota</button><span class="toast" id="nmsg" role="status"></span></div>
 </details>
 </section>
 </div>
@@ -219,7 +218,9 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <p class="hint" data-i="hintc">Si un código no aparece aquí, Meta pudo haberlo agregado después de la revisión; búscalo en la tabla oficial. No incluye los códigos de la API de llamadas. Tabla oficial: <a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/support/error-codes">Códigos de error de WhatsApp</a>.</p>
 </dialog>
 
-<section class="band" id="logsec">
+<!-- Registro y métricas ocultos por pedido (6 dic 2026): el envío a la hoja y el guardado local siguen funcionando.
+     Las filas que fallen al enviarse quedan pendientes en el navegador sin aviso; quitar hidden para recuperarlas. -->
+<section class="band" id="logsec" hidden>
 <div class="wrap">
 <h2 data-i="h2b">Registro de casos fuera de alcance</h2>
 <p class="lead" data-i="leadb">Cada vez que copias una respuesta, el caso se guarda aquí, solo en este navegador. Los marcados como «falta tema o no sirvió» van aparte. Copia el CSV, pégalo en Excel y llévalo a tu supervisor: con volumen y temas en la mano se puede pedir que corrijan el enrutamiento.</p>
@@ -240,22 +241,22 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <footer class="band"><div class="wrap"><p data-i="meta1">Enlaces oficiales revisados el 24 nov 2026. Meta cambia su documentación: si un enlace falla, usa la portada de la documentación.</p><p data-i="foot">Esta herramienta solo orienta hacia recursos públicos de Meta. No diagnostica cuentas ni reemplaza el soporte oficial de la plataforma. Antes de usarla con clientes, valida con tu supervisor que compartir estos enlaces está dentro de la política de tu operación.</p></div></footer>
 
 <!-- ?v= obliga a GitHub Pages a servir la versión nueva (ya sirvió un temas5.js viejo); subirlo junto con VER de metricas.js -->
-<script src="enlaces.js?v=20261202c"></script>
-<script src="temas1.js?v=20261202c"></script>
-<script src="temas2.js?v=20261202c"></script>
-<script src="temas3.js?v=20261202c"></script>
-<script src="temas4.js?v=20261202c"></script>
-<script src="temas5.js?v=20261202c"></script>
-<script src="cortas.js?v=20261202c"></script>
-<script src="codigos.js?v=20261202c"></script>
-<script src="pt1.js?v=20261202c"></script>
-<script src="pt2.js?v=20261202c"></script>
-<script src="pt3.js?v=20261202c"></script>
-<script src="pt4.js?v=20261202c"></script>
-<script src="comunidad.js?v=20261202c"></script>
-<script src="metricas.js?v=20261202c"></script>
-<script src="triaje.js?v=20261202c"></script>
-<script src="busqueda.js?v=20261202c"></script>
-<script src="app.js?v=20261202c"></script>
+<script src="enlaces.js?v=20261206a"></script>
+<script src="temas1.js?v=20261206a"></script>
+<script src="temas2.js?v=20261206a"></script>
+<script src="temas3.js?v=20261206a"></script>
+<script src="temas4.js?v=20261206a"></script>
+<script src="temas5.js?v=20261206a"></script>
+<script src="cortas.js?v=20261206a"></script>
+<script src="codigos.js?v=20261206a"></script>
+<script src="pt1.js?v=20261206a"></script>
+<script src="pt2.js?v=20261206a"></script>
+<script src="pt3.js?v=20261206a"></script>
+<script src="pt4.js?v=20261206a"></script>
+<script src="comunidad.js?v=20261206a"></script>
+<script src="metricas.js?v=20261206a"></script>
+<script src="triaje.js?v=20261206a"></script>
+<script src="busqueda.js?v=20261206a"></script>
+<script src="app.js?v=20261206a"></script>
 </body>
 </html>
