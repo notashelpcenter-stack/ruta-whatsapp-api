@@ -1,5 +1,5 @@
 const ST={
-h1:'Rota WhatsApp API: orientar bem, sem adivinhar',
+h1:'WhatsApp API<span class="hsub">: orientar bem, sem adivinhar</span>',
 meta1:'Links oficiais revisados em 24 nov 2026. A Meta muda a documentação: se um link falhar, use a página inicial da documentação.',
 lmsg:'Mensagem do cliente',
 hint1:'Funciona em espanhol, português e inglês. Se a mensagem tiver um número de erro, aparece acima o que ele significa.',
@@ -67,4 +67,7 @@ Object.assign(ST,{palB:'Buscar'});
 // El botón dice a qué caso va la respuesta: evita pegarla en el chat de otro cliente (6 dic 2026).
 Object.assign(T.es,{cpFor:'Copiar para caso {n}'});Object.assign(T.pt,{cpFor:'Copiar para o caso {n}'});
 Object.assign(T.es,{thQ:'¿Te sirvió esta ruta?',thUp:'Me sirvió',thDn:'No me sirvió',thOk:'¡Gracias! Quedó registrada como útil.',thDup:'Ya la marcaste como útil en este caso.'});
+// Panel del equipo (6 dic 2026).
+Object.assign(T.es,{thN:'útil en {n} casos del equipo',thNt:'Casos en que algún analista marcó «Me sirvió» en esta ruta. Se actualiza cada pocos minutos.',stUt:'Analistas que usaron la herramienta hoy',stC:'consultas',stCt:'Casos atendidos con la herramienta desde que empezó la medición'});
+Object.assign(T.pt,{thN:'útil em {n} casos da equipe',thNt:'Casos em que algum analista marcou «Ajudou» nesta rota. Atualiza a cada poucos minutos.',stUt:'Analistas que usaram a ferramenta hoje',stC:'consultas',stCt:'Casos atendidos com a ferramenta desde o início da medição'});
 Object.assign(T.pt,{thQ:'Esta rota te ajudou?',thUp:'Ajudou',thDn:'Não ajudou',thOk:'Obrigado! Ficou registrada como útil.',thDup:'Você já marcou como útil neste caso.'});

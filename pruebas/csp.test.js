@@ -10,3 +10,6 @@ assert.ok(fs.existsSync(path.join(__dirname,'..','fuentes','overpass-latin.woff2
 const url=fs.readFileSync(path.join(__dirname,'..','metricas.js'),'utf8').match(/url:'(https:\/\/[^/']+)/);
 if(url)assert.ok(csp.includes('connect-src '+url[1]),'la CSP permite el envío al formulario');
 console.log('csp.test: OK');
+// Panel (6 dic 2026): si hay CSV publicado, la CSP debe permitir el dominio al que Google lo redirige; si no, falla en silencio.
+if(/PANEL=\{url:'https/.test(fs.readFileSync(path.join(__dirname,'..','metricas.js'),'utf8')))assert.ok(csp.includes('https://*.googleusercontent.com'),'la CSP permite leer el panel publicado');
+console.log('csp.test: panel OK');

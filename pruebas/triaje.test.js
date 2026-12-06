@@ -6,6 +6,9 @@ const R=path.join(__dirname,'..');
 const src=['enlaces','temas1','temas2','temas3','temas4','temas5','codigos','triaje'].map(f=>fs.readFileSync(path.join(R,f+'.js'),'utf8')).join('\n;\n');
 const {rank}=new Function(src+';return {rank}')();
 const CASOS=[
+// Auditoría 6 dic 2026: con marca del proveedor gana «proveedor» aunque se describa un síntoma.
+['uso twilio y no me llegan los mensajes',['proveedor']],
+['tenho a api pela blip e da erro ao conectar',['proveedor']],
 ['hola quiero usar la api de whatsapp para mandar mensajes desde mi sistema',['empezar']],
 ['como conecto whatsapp con mi pagina web',['empezar']],
 ['quero integrar o whatsapp no meu sistema',['empezar']],

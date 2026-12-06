@@ -31,7 +31,17 @@ const flagBtn=(none,l)=>`<span class="row" style="margin:0"><span class="toast" 
 // Pulgares (6 dic 2026): opinión del ANALISTA sobre la ruta, no si el cliente quedó resuelto (eso lo da el CSAT).
 // 👎 abre el mismo formulario de motivos que «Marcar»; 👍 manda el evento "util" una vez por caso y tema.
 const isUtil=(t,c)=>evGet().some(e=>e.ev==='util'&&e.tema===t&&e.caso===c);
-const thumbs=()=>`<div class="thumbs" role="group" aria-label="${esc(tr('thQ'))}"><span class="thq">${esc(tr('thQ'))}</span><button type="button" class="th up" data-thup aria-pressed="${isUtil(cur,$('ncase').value.trim())}">👍 ${esc(tr('thUp'))}</button>${flagBtn(0,'👎 '+esc(tr('thDn')))}<span class="toast thmsg" id="thmsg" role="status"></span></div>`;
+const thumbs=()=>`<div class="thumbs" role="group" aria-label="${esc(tr('thQ'))}"><span class="thq">${esc(tr('thQ'))}</span><button type="button" class="th up" data-thup aria-pressed="${isUtil(cur,$('ncase').value.trim())}">👍 ${esc(tr('thUp'))}</button>${flagBtn(0,'👎 '+esc(tr('thDn')))}<span class="toast thmsg" id="thmsg" role="status"></span>${thN(cur)}</div>`;
+// Cuántos casos del equipo marcaron «Me sirvió» en esta ruta, según la hoja (panel). Sin dato o en 0 no se muestra.
+const thN=t=>{const n=PANELD&&PANELD['util:'+t];return n?`<span class="thn" title="${esc(tr('thNt'))}">👍 ${esc(tr('thN').replace('{n}',n.toLocaleString(ui==='pt'?'pt-BR':'es')))}</span>`:''};
+const EYE='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+// Cabecera: ojo con los analistas de hoy (sin la palabra «hoy», pedido de TR) y el total de consultas acumulado.
+function renderPanel(){
+  const s=$('stat');if(!s||!PANELD)return;const f=n=>(n||0).toLocaleString(ui==='pt'?'pt-BR':'es');
+  s.innerHTML=`<span class="st" title="${esc(tr('stUt'))}" aria-label="${esc(tr('stUt'))}: ${f(PANELD.analistas_hoy)}">${EYE}<b>${f(PANELD.analistas_hoy)}</b></span><span class="st" title="${esc(tr('stCt'))}"><b>${f(PANELD.consultas)}</b> ${esc(tr('stC'))}</span>`;
+  s.hidden=false;
+  document.querySelectorAll('.thumbs').forEach(b=>{const o=b.querySelector('.thn');if(o)o.remove();b.insertAdjacentHTML('beforeend',thN(cur))});
+}
 function thumbUp(b){
   const caso=$('ncase').value.trim(),m=$('thmsg');
   if(isUtil(cur,caso)){m.textContent=tr('thDup');return}
@@ -225,7 +235,7 @@ function applyUI(){
   $('uilang').textContent=tr('btn');$('newc').textContent=tr('newc');delete $('newc').dataset.sure;$('nav').setAttribute('aria-label',tr('nav'));themeLabel();
   $('roles').innerHTML=tr('roles').map(r=>`<option value="${esc(r)}">`).join('');
   const cb=$('clr');delete cb.dataset.sure;cb.textContent=tr('clr');
-  renderAssets();renderAll();suggest();renderLog();renderCodes();renderNote();
+  renderAssets();renderAll();suggest();renderLog();renderCodes();renderNote();renderPanel();
   if(cur)show(cur);else if(!$('route').querySelector('.empty'))$('route').innerHTML=`<div class="empty" data-i="empty1">${ui==='pt'?ST.empty1:ES.empty1}</div>`;
 }
 document.addEventListener('click',e=>{
@@ -337,6 +347,9 @@ document.addEventListener('keydown',e=>{if(!((e.ctrlKey||e.metaKey)&&e.key==='En
   if($('cp')){e.preventDefault();$('cp').click()}else if(cur&&gated){e.preventDefault();$('ncase').setAttribute('aria-invalid',true);$('ncase').focus()}});
 $('code').addEventListener('input',()=>{autoCode=false;renderCodes()});
 applyUI();
+// Cabecera fija (6 dic 2026): la barra de casos se pega debajo de ella; en celular la cabecera no es fija y --hh vale 0.
+// --cbh: alto de la barra de casos. Sin él, «Nota interna» y los demás saltos quedaban tapados por las barras fijas.
+{const hd=document.querySelector('header'),cb=$('cbar'),st=document.documentElement.style,hh=()=>{st.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');st.setProperty('--cbh',cb.offsetHeight+'px')};if(window.ResizeObserver){const o=new ResizeObserver(hh);o.observe(hd);o.observe(cb)}addEventListener('resize',hh);hh()}
 // Una apertura por sesión del navegador: recargar la página no la cuenta otra vez.
 try{if(!sessionStorage.getItem('waRuta.open')){sessionStorage.setItem('waRuta.open','1');track('abrir',{idioma:ui})}}catch(e){track('abrir',{idioma:ui})}
 // Al escribir el número de caso, la respuesta que estaba en espera aparece sola.

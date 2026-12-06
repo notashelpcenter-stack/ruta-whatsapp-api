@@ -47,3 +47,20 @@ assert.match(ver,/^\d{4}-\d\d-\d\d[a-z]$/,'VER debe ser AAAA-MM-DD + letra, no '
 const vs=[...new Set([...fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matchAll(/\?v=(\w+)/g)].map(m=>m[1]))];
 assert.deepStrictEqual(vs,[ver.replace(/-/g,'')],'los ?v= de index.html deben ser todos iguales a VER');
 console.log('metricas.test: versión y formulario OK')}
+// id correlativo (6 dic 2026, pedido de TR): "analista-sesión-n". Debe ser único aunque haya dos pestañas abiertas
+// en el mismo navegador (mismo analista) y n debe ir 1,2,3… en cada carga para que la hoja vea las filas que faltan.
+{const store={},ls={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)}};
+const mk=()=>new Function('fetch','localStorage',src+';FORM.url="";return {track,evGet}')(()=>Promise.resolve(),ls);
+const t1=mk(),t2=mk();for(let i=0;i<3;i++){t1.track('abrir',{});t2.track('abrir',{})}
+const ids=t1.evGet().map(e=>e.id);
+assert.strictEqual(new Set(ids).size,6,'dos pestañas del mismo navegador no repiten id');
+const re=/^([0-9a-z]{8})-([0-9a-z]+)-(\d+)$/;assert.ok(ids.every(x=>re.test(x)),'formato analista-sesión-n: '+ids[0]);
+const aid=store['waRuta.aid'];assert.ok(ids.every(x=>x.startsWith(aid+'-')),'el id empieza con el analista');
+const bySes={};ids.forEach(x=>{const m=re.exec(x);(bySes[m[2]]=bySes[m[2]]||[]).push(+m[3])});
+assert.deepStrictEqual(Object.values(bySes),[[1,2,3],[1,2,3]],'n correlativo desde 1 en cada pestaña');
+console.log('metricas.test: id correlativo OK')}
+// Panel (6 dic 2026): lee el CSV publicado de la pestaña panel, con o sin comillas y separador de miles.
+{const P=new Function('fetch',src+';return {parsePanel}')(()=>Promise.resolve()).parsePanel;
+const d=P('clave,valor\r\nconsultas,"1,234"\r\nanalistas_hoy,10\r\nactualizado,2026-12-06 19:41\r\nutil:plantillas,2\r\n,\r\n');
+assert.deepStrictEqual(d,{consultas:1234,analistas_hoy:10,actualizado:'2026-12-06 19:41','util:plantillas':2},'panel CSV');
+console.log('metricas.test: panel OK')}
