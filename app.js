@@ -82,7 +82,7 @@ function emptyRoute(msg){
 // done: confirmación que se muestra en el panel de la ruta, porque la nota se pliega al cerrar el caso.
 function newCase(done){
   $('msg').value='';$('ncase').value='';$('ncase').removeAttribute('aria-invalid');lastR=null;gated=false;clearNote();autoCur=false;langMan=false;det=null;lang=ui;logged.clear();flagged.clear();emptyRoute(done||'');if(done)$('rstat').textContent=done;$('notebox').open=false;
-  $('code').value='';autoCode=false;renderCodes();suggest();$('allbox').open=true;$('msg').focus();
+  $('code').value='';autoCode=false;renderCodes();suggest();$('allbox').open=true;$('ncase').focus();
 }
 // Troubleshooting de la comunidad: va después de la ruta oficial, con aviso fijo y plegado por problema,
 // para que no se confunda con la respuesta de Meta (pedido de TR, 25 nov 2026).

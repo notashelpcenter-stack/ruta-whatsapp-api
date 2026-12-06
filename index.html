@@ -114,7 +114,7 @@ legend{font-weight:600;padding:0;margin-bottom:6px}
 #nmsg[data-err]{color:var(--err)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fform{display:grid;gap:8px;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.fform label{margin:0}.fform textarea{min-height:70px}
-.casew{margin-top:10px}.casew input{max-width:260px}.casew .hint{margin-top:4px}
+.casew{margin-bottom:12px}.casew input{max-width:260px}.casew .hint{margin-top:4px}
 .lrow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}.lrow label{margin:0}
 .cats button.par{border-style:dashed}
 .ptag{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--brown);margin-inline-start:6px}
@@ -210,9 +210,10 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 <div class="calert" id="calert" role="status" hidden></div>
 <div class="tool">
 <div class="panel" id="pmsg">
-<div class="lrow"><label for="msg" data-i="lmsg">Paso 1: Mensaje del cliente</label><button type="button" id="newc">Nuevo caso</button></div>
+<div class="lrow"><label for="ncase" data-i="lncase">Paso 1: Número de caso</label><button type="button" id="newc">Nuevo caso</button></div>
+<div class="casew"><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números, 6 dígitos o más. Obligatorio para ver y copiar la respuesta. La nota interna usa este mismo número.</p></div>
+<label for="msg" data-i="lmsg">Mensaje del cliente</label>
 <textarea id="msg" data-p="msg" placeholder="Ej.: mi plantilla fue rechazada y no sé por qué / meu número foi bloqueado na API / error 131047"></textarea>
-<div class="casew"><label for="ncase" data-i="lncase">Número de caso</label><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números, 6 dígitos o más. Obligatorio para ver y copiar la respuesta. La nota interna usa este mismo número.</p></div>
 <p class="hint" data-i="hint1">Funciona en español, portugués e inglés. Si el mensaje trae un número de error, arriba aparece qué significa.</p>
 <h2 class="sub" data-i="hsug">Temas sugeridos</h2>
 <div class="cats" id="sug"><span class="hint">Escribe o pega un mensaje para ver sugerencias.</span></div>
