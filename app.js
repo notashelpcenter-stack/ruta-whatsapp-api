@@ -26,12 +26,13 @@ function catBtn(c,par){return `<button type="button" data-c="${c.id}" aria-press
 const level=sc=>{const d=sc[0].s-(sc[1]?sc[1].s:0);return d>=2?'A':sc[1]?'B':'M'};
 // none: botón de "sin sugerencia"; registra sin tema aunque haya otro abierto (antes guardaba el tema viejo).
 const flagBtn=none=>`<span class="row" style="margin:0"><span class="toast" role="status"></span><button type="button" data-flag${none?'="none"':''}>${tr('flag')}</button></span>`;
-function renderAll(){$('all').innerHTML=C.map(c=>catBtn(c)).join('')}
+// Las rutas por código (rutascod.js) son temas ocultos: se llega a ellas por el código, no por la lista (6 dic 2026).
+function renderAll(){$('all').innerHTML=C.filter(c=>!c.hide).map(c=>catBtn(c)).join('')}
 // Alerta arriba con el significado del código: antes solo se filtraba la tabla, que queda fuera de la vista (pedido de TR, 25 nov 2026).
 function renderAlert(codes){
   const u=[...new Set(codes)],a=$('calert');a.hidden=!u.length;
   a.innerHTML=u.map(n=>{const d=CR(CODES.find(x=>x[0]===n));
-    return `<p><b>${tr('errc')} ${esc(n)}:</b> ${esc(d[2])}<br><b>${tr('sol')}</b> ${esc(d[3])} <a href="#codesec" data-code="${esc(n)}">${tr('seecode')}</a></p>`}).join('');
+    return `<p><b>${tr('errc')} ${esc(n)}:</b> ${esc(d[2])}<br><b>${tr('sol')}</b> ${esc(d[3])} ${hasRoute(n)?codBtn(n)+' ':''}<a href="#codesec" data-code="${esc(n)}">${tr('seecode')}</a></p>`}).join('');
 }
 function suggest(){
   const m=$('msg').value.trim(),{codes,sc}=m?rank(m):{codes:[],sc:[]},was=lang;
@@ -54,6 +55,9 @@ function suggest(){
   else if(cur&&lang!==was)show(cur);
   // La lista completa se pliega con un ganador claro para que la nota quede junto a la ruta.
   if(m)$('allbox').open=!sc.length||!!tie;
+  // Un código con ruta es más preciso que el tema general de errores; no pisa un tema elegido a mano.
+  const rc=codes.find(hasRoute);
+  if(rc&&(autoCur||!cur)&&cur!=='cod_'+rc){conf=null;pick='codigo';show('cod_'+rc);autoCur=true}
 }
 function emptyRoute(msg){
   cur=null;conf=null;
@@ -111,7 +115,7 @@ ${det?`<p class="det">${tr('det').replace('{l}',LN[det])}</p>`:''}
 <div class="reply" id="reply">${esc(reply)}</div>
 <div class="meta"><span class="hint" style="margin:0">${tr('kbd')} · ${tr('rev')} ${rev}</span>${flagBtn()}</div>
 <details class="lk"><summary>${tr('links')} (${c.links.length})</summary><ul class="links">${c.links.map(k=>`<li><a href="${esc(L[k][1])}" target="_blank" rel="noopener">${esc(lab(k))}</a><button type="button" data-k="${k}" data-u="${esc(L[k][1])}">${tr('cl')}</button></li>`).join('')}</ul></details>
-${comBlock(c.id)}`;
+${comBlock(c.id)||codCom(c)}`;
   // Se anuncia solo el título: con aria-live en todo el panel el lector leía la ruta entera en cada tecla.
   $('rstat').textContent=F(c,'t');
   document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id));
@@ -218,6 +222,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.l){lang=b.dataset.l;langMan=true;show(cur);return}
   if(b.dataset.len){len=b.dataset.len;try{localStorage.setItem('waRuta.len',len)}catch(x){}show(cur);return}
   if(b.dataset.cd){openCodes(b.dataset.cd);return}
+  if(b.dataset.codr){openCodeRoute(b.dataset.codr);return}
   if(b.dataset.flag!==undefined){flag(b);return}
   if(b.dataset.fx!==undefined){const f=b.closest('.fform');f.outerHTML=flagBtn(!!f.closest('#sug'));return}
   if(b.id==='mcopy'){const p=pending();if(!p.length){$('mmsg').textContent=tr('mnone');return}copy(rowsTsv(p),$('mmsg'),tr('mok').replace('{n}',p.length),()=>{markCopied();renderLog()});return}
@@ -272,6 +277,19 @@ document.addEventListener('submit',e=>{
   f.outerHTML=`<p class="toast" role="status">${tr('flagok')}</p>`;
 });
 const noteDirty=()=>!!$('nrol').value.trim()||arows().some(aval)||whyEd;
+const hasRoute=n=>C.some(c=>c.id==='cod_'+n);
+const codBtn=n=>`<button type="button" class="codr" data-codr="${esc(n)}" title="${esc(tr('codGoT'))}">${esc(tr('codGo'))}</button>`;
+function openCodeRoute(n){
+  if(!hasRoute(n))return openCodes(n);
+  if($('codesec').open)$('codesec').close();
+  conf=null;pick='codigo';show('cod_'+n,true);autoCur=false;
+  if(innerWidth<860)$('route').scrollIntoView({behavior:'smooth',block:'start'});
+}
+// Lo que reporta la comunidad sobre el código: solo guía para el analista, sin enlaces (6 dic 2026).
+function codCom(c){
+  const r=c.cod&&CODES.find(x=>x[0]===c.cod),tip=r&&CR(r)[4];if(!tip)return'';
+  return `<section class="com" aria-labelledby="comh"><h3 id="comh">${tr('codCom')}</h3><p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p><p>${esc(tip)}</p></section>`;
+}
 function openCodes(q){if(q){$('code').value=q;autoCode=true;renderCodes()}$('codesec').showModal()}
 function addLog(id){const a=getLog();a.push({t:new Date().toISOString(),c:id});setLog(a);renderLog()}
 function renderLog(){
@@ -287,7 +305,7 @@ function renderCodes(){
   const list=CODES.map(r=>({r,d:CR(r)})).filter(x=>!q||x.r[0].includes(q)||norm(x.d.slice(1).join(' ')).includes(q));
   $('ccount').textContent=q?`${list.length} ${tr('of')} ${CODES.length} ${tr('codes')}`:`${CODES.length} ${tr('codes')}`;
   // Sin resultados se muestra el texto buscado como búsqueda, no en la columna de código (auditoría 25 nov 2026).
-  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span></td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td>${d[4]?esc(d[4]):''}</td><td><a href="${esc(L[r[5]][1])}" target="_blank" rel="noopener">${esc(lab(r[5]))}</a></td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} <a href="${L.err[1]}" target="_blank" rel="noopener">${tr('search')}</a></td></tr>`;
+  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td>${d[4]?esc(d[4]):''}</td><td><a href="${esc(L[r[5]][1])}" target="_blank" rel="noopener">${esc(lab(r[5]))}</a></td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} <a href="${L.err[1]}" target="_blank" rel="noopener">${tr('search')}</a></td></tr>`;
 }
 let tm;$('msg').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(suggest,200)});
 // Si ya se copió una respuesta y el pegado reemplaza todo el mensaje, es el cliente siguiente: antes quedaban su

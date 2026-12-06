@@ -136,6 +136,7 @@ dialog.side::backdrop{background:rgb(0 0 0/.45)}
 @media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr);grid-template-areas:"msg" "route" "note";grid-template-rows:auto}}
 @media(max-width:600px){.ngrid{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr) 6.5rem}header .lead{display:none}.stack tr{border-bottom:1px solid var(--line)}.mlink{grid-template-columns:minmax(0,1fr)}.mlink button{justify-self:start}.ahead{display:none}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+.codr{min-height:30px;font-size:12.5px;padding:2px 10px;margin:4px 0;font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -241,22 +242,23 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <footer class="band"><div class="wrap"><p data-i="meta1">Enlaces oficiales revisados el 24 nov 2026. Meta cambia su documentación: si un enlace falla, usa la portada de la documentación.</p><p data-i="foot">Esta herramienta solo orienta hacia recursos públicos de Meta. No diagnostica cuentas ni reemplaza el soporte oficial de la plataforma. Antes de usarla con clientes, valida con tu supervisor que compartir estos enlaces está dentro de la política de tu operación.</p></div></footer>
 
 <!-- ?v= obliga a GitHub Pages a servir la versión nueva (ya sirvió un temas5.js viejo); subirlo junto con VER de metricas.js -->
-<script src="enlaces.js?v=20261206a"></script>
-<script src="temas1.js?v=20261206a"></script>
-<script src="temas2.js?v=20261206a"></script>
-<script src="temas3.js?v=20261206a"></script>
-<script src="temas4.js?v=20261206a"></script>
-<script src="temas5.js?v=20261206a"></script>
-<script src="cortas.js?v=20261206a"></script>
-<script src="codigos.js?v=20261206a"></script>
-<script src="pt1.js?v=20261206a"></script>
-<script src="pt2.js?v=20261206a"></script>
-<script src="pt3.js?v=20261206a"></script>
-<script src="pt4.js?v=20261206a"></script>
-<script src="comunidad.js?v=20261206a"></script>
-<script src="metricas.js?v=20261206a"></script>
-<script src="triaje.js?v=20261206a"></script>
-<script src="busqueda.js?v=20261206a"></script>
-<script src="app.js?v=20261206a"></script>
+<script src="enlaces.js?v=20261206b"></script>
+<script src="temas1.js?v=20261206b"></script>
+<script src="temas2.js?v=20261206b"></script>
+<script src="temas3.js?v=20261206b"></script>
+<script src="temas4.js?v=20261206b"></script>
+<script src="temas5.js?v=20261206b"></script>
+<script src="cortas.js?v=20261206b"></script>
+<script src="codigos.js?v=20261206b"></script>
+<script src="pt1.js?v=20261206b"></script>
+<script src="pt2.js?v=20261206b"></script>
+<script src="pt3.js?v=20261206b"></script>
+<script src="pt4.js?v=20261206b"></script>
+<script src="comunidad.js?v=20261206b"></script>
+<script src="rutascod.js?v=20261206b"></script>
+<script src="metricas.js?v=20261206b"></script>
+<script src="triaje.js?v=20261206b"></script>
+<script src="busqueda.js?v=20261206b"></script>
+<script src="app.js?v=20261206b"></script>
 </body>
 </html>

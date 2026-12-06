@@ -57,3 +57,6 @@ Object.assign(ST,{hmet:'Métricas de uso',mall:'Copiar tudo de novo',mhead:'Copi
 hintm:'Cada uso é enviado sozinho para a planilha da equipe. Se um envio falhar (por exemplo, sem internet), fica pendente aqui: clique em «Copiar linhas pendentes» e cole na primeira linha vazia da aba de backup. Não inclui o texto do cliente nem IDs de conta; inclui o número do caso, para cruzar com a pesquisa CSAT/DSAT. Não apague os dados do navegador antes de copiar.',
 hintn:'Abre sozinha quando você copia a resposta. Tudo é obrigatório, exceto os links manuais; os links são marcados sozinhos quando você copia a resposta ou um link. Escolha só o tipo de ativo: a ferramenta não pede IDs de ativos nem do usuário. A nota sai com «[preencher no caso]» para você completar no interno do caso. Ao copiar a nota, tudo fica limpo para o próximo cliente.'});
 Object.assign(LPT,{auth:'Modelos de autenticação (códigos OTP)',ttl:'Tempo de vida das mensagens (TTL)',abp:'Boas práticas para autenticar usuários pelo WhatsApp'});
+// Rutas por código de error (6 dic 2026).
+Object.assign(T.es,{codGo:'Ver solución paso a paso',codGoT:'Abrir la ruta de solución de este código',codCom:'Lo que reporta la comunidad (no oficial)'});
+Object.assign(T.pt,{codGo:'Ver solução passo a passo',codGoT:'Abrir a rota de solução deste código',codCom:'O que a comunidade relata (não oficial)'});

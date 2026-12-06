@@ -1,0 +1,43 @@
+// Pruebas de rutascod.js (5 dic 2026). Uso: node pruebas/rutascod.test.js
+// Cada código de la tabla debe tener ruta completa en es/pt/en, sin pasos ni enlaces inexistentes, y sin tocar el triaje.
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const R=path.join(__dirname,'..');
+const files=['enlaces','temas1','temas2','temas3','temas4','temas5','codigos','pt1','pt2','pt3','pt4','triaje'];
+const load=extra=>new Function(files.concat(extra).map(f=>fs.readFileSync(path.join(R,f+'.js'),'utf8')).join('\n;\n')+';return {C,L,CODES,CPT,CS,CRT,rank}')();
+let n=0;const ok=(c,m)=>{assert.ok(c,m);n++};
+
+const base=new Function(files.map(f=>fs.readFileSync(path.join(R,f+'.js'),'utf8')).join('\n;\n')+';return {C,rank}')();
+const D=load(['rutascod']);
+const routes=D.C.filter(c=>c.cod);
+
+// Cobertura: un código, una ruta.
+for(const r of D.CODES)ok(routes.some(c=>c.cod===r[0]),`falta la ruta del código ${r[0]}`);
+ok(routes.length===D.CODES.length,`rutas ${routes.length} ≠ códigos ${D.CODES.length}`);
+
+// Pasos y enlaces existen; cada respuesta tiene pasos numerados y no deja marcadores sin resolver.
+for(const [k,x] of Object.entries(D.CRT)){
+  ok(D.CODES.some(r=>r[0]===k),`CRT tiene un código que no está en la tabla: ${k}`);
+  for(const s of x[3])ok(D.CS[s]&&D.CS[s].length===3&&D.CS[s].every(t=>t&&t.length>10),`paso ${s} del código ${k} falta o está incompleto`);
+  ok(typeof x[5]==='string'&&x[5].length>10,`falta el significado en inglés de ${k}`);
+}
+for(const c of routes){
+  ok(c.hide&&c.k.length===0,`${c.id} debe estar oculta y sin palabras clave`);
+  ok(D.CPT[c.id]&&['t','what','ask','avoid'].every(f=>D.CPT[c.id][f]),`${c.id} sin traducción PT completa`);
+  for(const l of ['es','pt','en']){
+    const t=c.r[l];
+    ok(/\n1\. /.test(t),`${c.id}/${l} sin pasos numerados`);
+    const keys=[...t.matchAll(/\{([a-z]\w*)\}/g)].map(m=>m[1]);
+    ok(keys.length>0&&keys.every(k=>D.L[k]),`${c.id}/${l} con enlace inexistente: ${keys.filter(k=>!D.L[k])}`);
+    ok(!/undefined|null/.test(t),`${c.id}/${l} con undefined/null`);
+  }
+}
+// El significado de 130403 se corrigió según la tabla oficial: la empresa bloqueó al usuario, no al revés.
+ok(/empresa bloque/i.test(routes.find(c=>c.cod==='130403').r.es),'130403 debe decir que la empresa bloqueó al usuario');
+
+// El triaje no cambia: mismos resultados con y sin rutas de código.
+for(const m of ['mi plantilla fue rechazada','error 131047 al enviar','meu número foi bloqueado na API','pago rechazado tarjeta','token vencido 190','quiero mover mi número a otro business manager']){
+  const a=base.rank(m),b=D.rank(m);
+  ok(JSON.stringify(a.sc.map(x=>[x.c.id,x.s]))===JSON.stringify(b.sc.map(x=>[x.c.id,x.s])),`el triaje cambió para "${m}"`);
+  ok(JSON.stringify(a.codes)===JSON.stringify(b.codes),`los códigos detectados cambiaron para "${m}"`);
+}
+console.log(`rutascod.test: ${n} comprobaciones OK (${routes.length} rutas de código)`);
