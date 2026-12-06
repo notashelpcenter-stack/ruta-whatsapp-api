@@ -29,7 +29,7 @@ Object.assign(CODESPT,{
 '132069':['O Flow está limitado: já foram enviadas 10 mensagens com ele na última hora.','Corrigir o Flow.',''],
 '133000':['Um cancelamento de registro anterior não terminou.','Cancelar o registro de novo antes de registrar.',''],
 '133004':['Servidor indisponível temporariamente.','Revisar a página de status e tentar de novo.',''],
-'133005':['PIN da verificação em duas etapas incorreto.','Verificar o PIN, ou desativar e redefinir a verificação em duas etapas.',''],
+'133005':['PIN da verificação em duas etapas incorreto.','Verificar o PIN, ou desativar e redefinir a verificação em duas etapas.','Se no WhatsApp Manager não aparece a aba "Verificação em duas etapas" do número, a Meta já removeu o PIN e não há nada para redefinir.'],
 '133006':['O número precisa ser verificado antes de ser registrado.','Verificar o número primeiro.',''],
 '133008':['Tentativas demais de PIN incorreto.','Esperar o tempo indicado no erro.',''],
 '133009':['Tentativas de PIN rápidas demais.','Esperar o tempo indicado no erro.',''],

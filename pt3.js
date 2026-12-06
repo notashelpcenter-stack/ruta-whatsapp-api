@@ -7,7 +7,7 @@ const CODESPT={
 '200-299':['Permissão faltando ou retirada.','Verificar permissões no depurador de tokens.',''],
 '368':['Conta restrita ou desativada por descumprir políticas.','Revisar o documento de aplicação de políticas.','Ler o motivo em Qualidade da conta antes de recorrer e explicar o que foi corrigido.'],
 '130497':['A conta não pode escrever para usuários de certos países.','Revisar os países permitidos para sua categoria de negócio.',''],
-'131031':['Conta restrita, ou dados que não coincidem com a conta (por exemplo, PIN incorreto).','Revisar políticas, o estado de saúde da conta e os dados enviados.','Se apareceu ao registrar o número, costuma ser o PIN de duas etapas: redefini-lo no WhatsApp Manager.'],
+'131031':['Conta restrita, ou dados que não coincidem com a conta (por exemplo, PIN incorreto).','Revisar políticas, o estado de saúde da conta e os dados enviados.','Se apareceu ao registrar o número, costuma ser o PIN de duas etapas: redefini-lo no WhatsApp Manager. Se no WhatsApp Manager não aparece a aba "Verificação em duas etapas" do número, a Meta já removeu o PIN e não há nada para redefinir.'],
 '2388039':['O status do modelo está bloqueado, por exemplo porque está em revisão.','Aguardar a decisão antes de editar; há limites diários de edição.',''],
 '2388040':['Um campo passa do limite de caracteres.','Encurtar o campo indicado.',''],
 '2388047':['O cabeçalho tem formato incorreto.','Corrigir conforme a mensagem do erro.',''],
