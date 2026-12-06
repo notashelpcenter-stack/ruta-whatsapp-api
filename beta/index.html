@@ -114,7 +114,7 @@ legend{font-weight:600;padding:0;margin-bottom:6px}
 #nmsg[data-err]{color:var(--err)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .fform{display:grid;gap:8px;width:100%;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}.fform label{margin:0}.fform textarea{min-height:70px}
-.casew{margin-top:10px}.casew input{max-width:260px}.casew .hint{margin-top:4px}
+.casew{margin-bottom:12px}.casew input{max-width:260px}.casew .hint{margin-top:4px}
 .lrow{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}.lrow label{margin:0}
 .cats button.par{border-style:dashed}
 .ptag{font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--brown);margin-inline-start:6px}
@@ -210,9 +210,10 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 <div class="calert" id="calert" role="status" hidden></div>
 <div class="tool">
 <div class="panel" id="pmsg">
-<div class="lrow"><label for="msg" data-i="lmsg">Paso 1: Mensaje del cliente</label><button type="button" id="newc">Nuevo caso</button></div>
+<div class="lrow"><label for="ncase" data-i="lncase">Paso 1: Número de caso</label><button type="button" id="newc">Nuevo caso</button></div>
+<div class="casew"><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números. Obligatorio para ver y copiar la respuesta. La nota interna usa este mismo número.</p></div>
+<label for="msg" data-i="lmsg">Mensaje del cliente</label>
 <textarea id="msg" data-p="msg" placeholder="Ej.: mi plantilla fue rechazada y no sé por qué / meu número foi bloqueado na API / error 131047"></textarea>
-<div class="casew"><label for="ncase" data-i="lncase">Número de caso</label><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números, 6 dígitos o más. Obligatorio para ver y copiar la respuesta. La nota interna usa este mismo número.</p></div>
 <p class="hint" data-i="hint1">Funciona en español, portugués e inglés. Si el mensaje trae un número de error, arriba aparece qué significa.</p>
 <h2 class="sub" data-i="hsug">Temas sugeridos</h2>
 <div class="cats" id="sug"><span class="hint">Escribe o pega un mensaje para ver sugerencias.</span></div>
@@ -285,26 +286,26 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 <footer class="band"><div class="wrap"><p data-i="meta1">Enlaces oficiales revisados el 24 nov 2026. Meta cambia su documentación: si un enlace falla, usa la portada de la documentación.</p><p data-i="foot">Esta herramienta solo orienta hacia recursos públicos de Meta. No diagnostica cuentas ni reemplaza el soporte oficial de la plataforma. Antes de usarla con clientes, valida con tu supervisor que compartir estos enlaces está dentro de la política de tu operación.</p></div></footer>
 
 <!-- ?v= obliga a GitHub Pages a servir la versión nueva (ya sirvió un temas5.js viejo); subirlo junto con VER de metricas.js -->
-<script src="enlaces.js?v=20261206b"></script>
-<script src="temas1.js?v=20261206b"></script>
-<script src="temas2.js?v=20261206b"></script>
-<script src="temas3.js?v=20261206b"></script>
-<script src="temas4.js?v=20261206b"></script>
-<script src="temas5.js?v=20261206b"></script>
-<script src="cortas.js?v=20261206b"></script>
-<script src="codigos.js?v=20261206b"></script>
-<script src="pt1.js?v=20261206b"></script>
-<script src="pt2.js?v=20261206b"></script>
-<script src="pt3.js?v=20261206b"></script>
-<script src="pt4.js?v=20261206b"></script>
-<script src="comunidad.js?v=20261206b"></script>
-<script src="rutascod.js?v=20261206b"></script>
-<script src="metricas.js?v=20261206b"></script>
-<script src="triaje.js?v=20261206b"></script>
-<script src="busqueda.js?v=20261206b"></script>
-<script src="app.js?v=20261206b"></script>
+<script src="enlaces.js?v=20261206c"></script>
+<script src="temas1.js?v=20261206c"></script>
+<script src="temas2.js?v=20261206c"></script>
+<script src="temas3.js?v=20261206c"></script>
+<script src="temas4.js?v=20261206c"></script>
+<script src="temas5.js?v=20261206c"></script>
+<script src="cortas.js?v=20261206c"></script>
+<script src="codigos.js?v=20261206c"></script>
+<script src="pt1.js?v=20261206c"></script>
+<script src="pt2.js?v=20261206c"></script>
+<script src="pt3.js?v=20261206c"></script>
+<script src="pt4.js?v=20261206c"></script>
+<script src="comunidad.js?v=20261206c"></script>
+<script src="rutascod.js?v=20261206c"></script>
+<script src="metricas.js?v=20261206c"></script>
+<script src="triaje.js?v=20261206c"></script>
+<script src="busqueda.js?v=20261206c"></script>
+<script src="app.js?v=20261206c"></script>
 <dialog id="pal" aria-labelledby="palh"><p id="palh" class="sub">Busca un tema o un código de error</p><input type="text" id="palq" role="combobox" aria-expanded="true" aria-controls="pall" aria-autocomplete="list" autocomplete="off" aria-labelledby="palh"><ul id="pall" role="listbox"></ul><p class="hint" id="palk"></p></dialog>
-<script src="paleta.js?v=20261206b"></script>
-<script src="casos.js?v=20261206b"></script>
+<script src="paleta.js?v=20261206c"></script>
+<script src="casos.js?v=20261206c"></script>
 </body>
 </html>
