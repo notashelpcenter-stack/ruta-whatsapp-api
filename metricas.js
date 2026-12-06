@@ -26,11 +26,23 @@ const FORM={url:'https://docs.google.com/forms/d/e/1FAIpQLSfyXXsJfp1_QZpi1OUwhNV
 const rowPipe=e=>MKEYS.map(k=>cellTsv(k,e[k]).replace(/\|/g,'/')).join('|');
 // Si el envío no falla por red, la fila se da por enviada (x=1) y ya no cuenta como pendiente: así el respaldo manual
 // solo copia lo que no salió y no duplica filas en la hoja. Un rechazo de Google (p. ej. formulario cerrado) no se detecta.
+// inFlight evita mandar dos veces el mismo id mientras su envío sigue en curso (p. ej. carga + evento "online").
+const inFlight=new Set();
+// En local (servidor de pruebas) no se envía nada: cada sesión de prueba dejaba una fila «abrir» en la hoja real (6 dic 2026).
+const LOCAL=typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 function sendForm(e){
-  if(!FORM.url)return;
-  fetch(FORM.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[FORM.field]:rowPipe(e)})})
+  if(!FORM.url||LOCAL||inFlight.has(e.id))return Promise.resolve();
+  inFlight.add(e.id);
+  return fetch(FORM.url,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({[FORM.field]:rowPipe(e)})})
     .then(()=>{evSet(evGet().map(x=>x.id===e.id?Object.assign(x,{x:1}):x));if(typeof renderLog==='function')renderLog()})
-    .catch(()=>{});
+    .catch(()=>{}).finally(()=>inFlight.delete(e.id));
+}
+// Reintento automático (6 dic 2026): con el Registro oculto nadie ve ni copia los pendientes; se reenvían al cargar
+// y al volver la conexión. Tope por tanda para no disparar miles de envíos de golpe. Puede duplicar alguna fila
+// si Google la recibió pero la red falló al responder: la hoja quita duplicados por id.
+function retryPending(){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve();
+  return Promise.all(pending().slice(0,50).map(sendForm));
 }
 // Tras cada evento se redibuja el Registro (si app.js ya cargó) para que el contador de filas pendientes no quede atrasado.
 // Los eventos ya enviados (x=1) se guardan 7 días: alcanzan para no duplicar la fila "respuesta" al recargar y no dejan
@@ -42,6 +54,7 @@ function track(ev,data){
   const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:rid(),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);
   if(typeof renderLog==='function')renderLog();
 }
+if(typeof addEventListener==='function'){addEventListener('online',retryPending);setTimeout(retryPending,3000)}
 const MCOLS=['fecha','analista','evento','tema','caso','idioma','largo','confianza','origen','motivo','comentario','id','version'];
 const MKEYS=['t','aid','ev','tema','caso','idioma','largo','conf','origen','motivo','comentario','id','v'];
 // Fecha local "AAAA-MM-DD HH:MM:SS", que Sheets reconoce como fecha. Tabulaciones y saltos de línea se vuelven espacios

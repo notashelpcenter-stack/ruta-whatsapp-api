@@ -31,3 +31,19 @@ const st={'waRuta.ev':JSON.stringify([{id:'viejo',t:d(8),x:1},{id:'pendViejo',t:
 const ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
 new Function('fetch','localStorage',src+';FORM.url=""')(()=>Promise.resolve(),ls);
 assert.deepStrictEqual(JSON.parse(st['waRuta.ev']).map(e=>e.id),['pend','reciente'],'se borran el enviado de 8 días y el pendiente de 31');}
+// Reintento de pendientes (6 dic 2026): un envío que falla por red queda pendiente y se reenvía; nunca dos a la vez.
+(async()=>{let fail=true,calls=0;const f=()=>{calls++;return fail?Promise.reject(new Error('red')):Promise.resolve()};
+const R=new Function('fetch',src+';return {track,pending,retryPending}')(f);
+R.track('respuesta',{tema:'otp',caso:'1234567'});await new Promise(r=>setTimeout(r,0));
+assert.strictEqual(R.pending().length,1,'el envío fallido queda pendiente');
+fail=false;calls=0;await Promise.all([R.retryPending(),R.retryPending()]);
+assert.strictEqual(calls,1,'el mismo id no se manda dos veces a la vez');
+assert.strictEqual(R.pending().length,0,'tras el reintento ya no está pendiente');
+console.log('metricas.test: reintento OK')})();
+// El envío nunca se publica desactivado ni con la versión de prueba del zip local (6 dic 2026).
+{const url=/FORM=\{url:'([^']*)'/.exec(src)[1],ver=/const VER='([^']*)'/.exec(src)[1];
+assert.match(url,/^https:\/\/docs\.google\.com\/forms\/.+\/formResponse$/,'FORM.url vacío o cambiado');
+assert.match(ver,/^\d{4}-\d\d-\d\d[a-z]$/,'VER debe ser AAAA-MM-DD + letra, no '+ver);
+const vs=[...new Set([...fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matchAll(/\?v=(\w+)/g)].map(m=>m[1]))];
+assert.deepStrictEqual(vs,[ver.replace(/-/g,'')],'los ?v= de index.html deben ser todos iguales a VER');
+console.log('metricas.test: versión y formulario OK')}

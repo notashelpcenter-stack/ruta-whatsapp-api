@@ -136,6 +136,47 @@ dialog.side::backdrop{background:rgb(0 0 0/.45)}
 @media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr);grid-template-areas:"msg" "route" "note";grid-template-rows:auto}}
 @media(max-width:600px){.ngrid{grid-template-columns:minmax(0,1fr)}.arow{grid-template-columns:minmax(0,1fr) 6.5rem}header .lead{display:none}.stack tr{border-bottom:1px solid var(--line)}.mlink{grid-template-columns:minmax(0,1fr)}.mlink button{justify-self:start}.ahead{display:none}.bar{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}
 table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+.src{font-size:13px;color:var(--mute);margin:8px 0 6px}
+kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 5px;background:var(--card);color:var(--mute)}
+#pal{width:min(620px,94vw);border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card);color:var(--ink);margin-top:12vh}
+#pal::backdrop{background:rgb(0 0 0/.4)}
+#pal .sub{margin:0 0 8px;font-weight:700}
+#palq{width:100%;font-size:17px}
+#pall{list-style:none;padding:0;margin:10px 0 6px;max-height:50vh;overflow:auto}
+#pall li{padding:9px 10px;border-radius:8px;cursor:pointer;display:flex;gap:8px;align-items:baseline}
+#pall li[aria-selected=true]{background:var(--chip);outline:2px solid var(--link)}
+#pall li:hover{background:var(--chip)}
+#pall .pk{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border:1px solid var(--line);border-radius:6px;padding:0 6px;color:var(--mute);flex:none}
+#pall .pk.pc{color:var(--brown);border-color:var(--brown)}
+#pall .pn{color:var(--mute);cursor:default}
+/* Pestañas de caso y barra de pasos (6 dic 2026) */
+.cbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px max(5vw,16px) 8px;border-bottom:3px solid var(--case,#1f6feb)}
+.ctabs-in{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}
+.ctab{display:flex;align-items:stretch;border:1.5px solid var(--line);border-top:4px solid var(--tc);border-radius:10px;background:var(--card);overflow:hidden}
+.ctab.on{border-color:var(--tc);box-shadow:0 0 0 2px color-mix(in srgb,var(--tc) 25%,transparent)}
+.ctab button{border:0;border-radius:0;background:none;min-height:40px;padding:4px 12px;text-align:left;display:flex;flex-direction:column;justify-content:center;line-height:1.2;color:var(--ink)}
+.ctab button b{font-size:14px;display:flex;align-items:center;gap:6px}
+.ctab button small{font-size:11.5px;color:var(--mute);max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctab .dot{width:9px;height:9px;border-radius:50%;background:var(--tc);display:inline-block}
+.ctab .x{padding:0 10px;font-size:18px;color:var(--mute);border-left:1px solid var(--line)}
+.ctab .x:hover{color:var(--ink);background:var(--chip)}
+.ctab:not(.on) button{opacity:.8}
+.tadd{min-height:40px;border-style:dashed;font-size:14px}
+#tabmsg{display:inline-block;margin-top:6px;font-weight:600}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:8px 0 0;flex-wrap:wrap;font-size:13px}
+.steps li{display:flex;align-items:center;gap:6px;color:var(--mute);padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--line)}
+.steps li span{width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px;font-weight:800;background:var(--chip);color:var(--mute)}
+.steps li.ok{color:var(--ink)}.steps li.ok span{background:#2e7d32;color:#fff}
+.steps li.now{color:var(--ink);font-weight:700;border-color:var(--case,#1f6feb)}.steps li.now span{background:var(--case,#1f6feb);color:#fff}
+#route{border-left:5px solid var(--case,#1f6feb)}
+#cp{white-space:normal}
+@media(max-width:860px){.ctab button small{max-width:9em}.cbar{padding-top:6px}.steps{font-size:12px}}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 4px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px}
+.thumbs .thq{font-weight:700;margin-right:4px}
+.th{min-height:38px;font-size:14px}
+.th.up[aria-pressed=true]{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.thmsg{flex-basis:100%;font-weight:600}
+.thumbs .fform{flex-basis:100%}
 .codr{min-height:30px;font-size:12.5px;padding:2px 10px;margin:4px 0;font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -155,6 +196,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </div>
 <div class="hact">
 <nav aria-label="Secciones" id="nav"><a href="#notesec" data-i="nv1">Nota interna</a><a href="#codesec" data-dlg data-i="nv2">Códigos de error</a></nav>
+<button type="button" id="palb"><span data-i="palB">Buscar</span> <kbd>Ctrl+K</kbd></button>
 <button type="button" id="theme">Modo oscuro</button>
 <button type="button" id="uilang">Ver em português</button>
 </div>
@@ -162,6 +204,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </header>
 
 <main>
+<div class="cbar" id="cbar"><div class="wrap"><div id="ctabs"></div><div id="steps"></div></div></div>
 <section class="band">
 <div class="wrap">
 <div class="calert" id="calert" role="status" hidden></div>
@@ -182,7 +225,7 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <p class="sr" id="rstat" role="status"></p>
 
 <section class="panel" id="notesec" aria-labelledby="h2n">
-<details id="notebox"><summary><h2 id="h2n" data-i="h2n">Paso 2: Nota interna</h2></summary>
+<details id="notebox"><summary><h2 id="h2n" data-i="h2n">Paso 3: Nota interna</h2></summary>
 <p class="hint" style="margin:10px 0 14px" data-i="hintn">Se abre sola al copiar la respuesta. Todo es obligatorio salvo los enlaces manuales; los enlaces se marcan solos cuando copias la respuesta o un enlace. Elige solo el tipo de activo: la herramienta no pide IDs de activos ni del usuario. La nota sale con «[completar en el caso]» para que lo completes en el interno del caso. Al copiar la nota, todo queda limpio para el siguiente cliente.</p>
 <fieldset>
 <legend data-i="lnas">Activos consultados</legend>
@@ -260,5 +303,8 @@ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 <script src="triaje.js?v=20261206b"></script>
 <script src="busqueda.js?v=20261206b"></script>
 <script src="app.js?v=20261206b"></script>
+<dialog id="pal" aria-labelledby="palh"><p id="palh" class="sub">Busca un tema o un código de error</p><input type="text" id="palq" role="combobox" aria-expanded="true" aria-controls="pall" aria-autocomplete="list" autocomplete="off" aria-labelledby="palh"><ul id="pall" role="listbox"></ul><p class="hint" id="palk"></p></dialog>
+<script src="paleta.js?v=20261206b"></script>
+<script src="casos.js?v=20261206b"></script>
 </body>
 </html>

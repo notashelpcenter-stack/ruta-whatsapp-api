@@ -34,16 +34,16 @@ cA:'Confianza alta',cM:'Confianza media',cB:'Confianza baja',cAh:'El mensaje coi
 unk:'No reconozco el tema. Pregunta al cliente qué intenta hacer o elige uno en «Todos los temas».',par:'PARECIDO',parh:'Parecido: confirma que sea el tema antes de usarlo.',codp:'¿Código incompleto? Empiezan por {n}:',
 lenL:'Largo de la respuesta',lenS:'Corta',lenF:'Completa',kbd:'Ctrl+Enter copia la respuesta',avoid:'Antes de enviar, evita:',rev:'Revisado:',
 flag:'Marcar: falta tema o no sirvió',flagok:'Marcado para revisión. No se guarda el texto del cliente.',flagdup:'Ya está marcado.',nflags:'marcados como «falta tema o no sirvió».',
-rcopied:'Respuesta copiada. Ahora completa la nota (paso 2).',nok:'Nota copiada. Listo para el siguiente cliente.',ncasen:'Número de caso',ncreq:'Falta el número de caso: escríbelo debajo del mensaje del cliente (6 dígitos o más).',gatebad:'El número de caso lleva 6 dígitos o más (van {n}). Al completarlo aparece la respuesta de «{t}».',gate:'Escribe el número de caso en el campo «Número de caso», debajo del mensaje, para ver la respuesta de «{t}».',
-csvh:['fecha','hora','tema','tipo'],csvc:'caso',csvf:'marcado',rstep:'Paso 1: Respuesta para el cliente',seeall:'Ver los {n} en la tabla',nnotopic:'sin tema'});
+rcopied:'Respuesta copiada. Ahora completa la nota (paso 3).',nok:'Nota copiada. Listo para el siguiente cliente.',ncasen:'Número de caso',ncreq:'Falta el número de caso: escríbelo debajo del mensaje del cliente (6 dígitos o más).',gatebad:'El número de caso lleva 6 dígitos o más (van {n}). Al completarlo aparece la respuesta de «{t}».',gate:'Escribe el número de caso en el campo «Número de caso», debajo del mensaje, para ver la respuesta de «{t}».',
+csvh:['fecha','hora','tema','tipo'],csvc:'caso',csvf:'marcado',rstep:'Paso 2: Respuesta para el cliente',seeall:'Ver los {n} en la tabla',nnotopic:'sin tema'});
 Object.assign(T.pt,{newc:'Novo caso',newsure:'Apagar a nota pela metade? Clique de novo',det:'Cliente escreve em {l}',
 cA:'Confiança alta',cM:'Confiança média',cB:'Confiança baixa',cAh:'A mensagem corresponde claramente a este tema.',cMh:'Corresponde por poucas palavras. Confirme com a pergunta abaixo antes de copiar.',cBh:'Duvidoso: outro tema sugerido é quase igualmente provável. Faça a pergunta abaixo antes de copiar.',
 unk:'Não reconheço o tema. Pergunte ao cliente o que ele está tentando fazer ou escolha um em «Todos os temas».',par:'PARECIDO',parh:'Parecido: confirme que é o tema antes de usar.',codp:'Código incompleto? Começam com {n}:',
 lenL:'Tamanho da resposta',lenS:'Curta',lenF:'Completa',kbd:'Ctrl+Enter copia a resposta',avoid:'Antes de enviar, evite:',rev:'Revisado:',
 flag:'Marcar: falta tema ou não serviu',flagok:'Marcado para revisão. O texto do cliente não é salvo.',flagdup:'Já está marcado.',nflags:'marcados como «falta tema ou não serviu».',
-rcopied:'Resposta copiada. Agora preencha a nota (passo 2).',nok:'Nota copiada. Pronto para o próximo cliente.',ncasen:'Número do caso',ncreq:'Falta o número do caso: escreva-o abaixo da mensagem do cliente (6 dígitos ou mais).',gatebad:'O número do caso tem 6 dígitos ou mais (já tem {n}). Ao completar, aparece a resposta de «{t}».',gate:'Escreva o número do caso no campo «Número do caso», abaixo da mensagem, para ver a resposta de «{t}».',
-csvh:['data','hora','tema','tipo'],csvc:'caso',csvf:'marcado',rstep:'Passo 1: Resposta para o cliente',seeall:'Ver os {n} na tabela',nnotopic:'sem tema'});
-Object.assign(ST,{lmsg:'Passo 1: Mensagem do cliente',h2n:'Passo 2: Nota interna',lncase:'Número do caso',hcase:'Só números, 6 dígitos ou mais. Obrigatório para ver e copiar a resposta. A nota interna usa este mesmo número.',close:'Fechar',
+rcopied:'Resposta copiada. Agora preencha a nota (passo 3).',nok:'Nota copiada. Pronto para o próximo cliente.',ncasen:'Número do caso',ncreq:'Falta o número do caso: escreva-o abaixo da mensagem do cliente (6 dígitos ou mais).',gatebad:'O número do caso tem 6 dígitos ou mais (já tem {n}). Ao completar, aparece a resposta de «{t}».',gate:'Escreva o número do caso no campo «Número do caso», abaixo da mensagem, para ver a resposta de «{t}».',
+csvh:['data','hora','tema','tipo'],csvc:'caso',csvf:'marcado',rstep:'Passo 2: Resposta para o cliente',seeall:'Ver os {n} na tabela',nnotopic:'sem tema'});
+Object.assign(ST,{lmsg:'Passo 1: Mensagem do cliente',h2n:'Passo 3: Nota interna',lncase:'Número do caso',hcase:'Só números, 6 dígitos ou mais. Obrigatório para ver e copiar a resposta. A nota interna usa este mesmo número.',close:'Fechar',
 hintn:'Abre sozinha quando você copia a resposta. Tudo é obrigatório, exceto os links manuais; os links são marcados sozinhos quando você copia a resposta ou um link. Ao copiar a nota, tudo fica limpo para o próximo cliente. Os IDs e o número do caso não são salvos.',
 leadb:'Cada vez que você copia uma resposta, o caso fica salvo aqui, só neste navegador. Os marcados como «falta tema ou não serviu» vão à parte. Copie o CSV, cole no Excel e leve ao seu supervisor: com volume e temas em mãos dá para pedir a correção do roteamento.'});
 // Métricas para Google Sheets y formulario de "no resuelto" (29 nov 2026).
@@ -60,3 +60,11 @@ Object.assign(LPT,{auth:'Modelos de autenticação (códigos OTP)',ttl:'Tempo de
 // Rutas por código de error (6 dic 2026).
 Object.assign(T.es,{codGo:'Ver solución paso a paso',codGoT:'Abrir la ruta de solución de este código',codCom:'Lo que reporta la comunidad (no oficial)'});
 Object.assign(T.pt,{codGo:'Ver solução passo a passo',codGoT:'Abrir a rota de solução deste código',codCom:'O que a comunidade relata (não oficial)'});
+// Etiquetas Oficial/Comunidad iguales en la ruta y en la tabla de códigos (6 dic 2026).
+Object.assign(T.es,{offB:'Oficial Meta',comB:'Comunidad (no oficial)',replySrc:'Respuesta armada con la documentación oficial de Meta'});
+Object.assign(T.pt,{offB:'Oficial Meta',comB:'Comunidade (não oficial)',replySrc:'Resposta montada com a documentação oficial da Meta'});
+Object.assign(ST,{palB:'Buscar'});
+// El botón dice a qué caso va la respuesta: evita pegarla en el chat de otro cliente (6 dic 2026).
+Object.assign(T.es,{cpFor:'Copiar para caso {n}'});Object.assign(T.pt,{cpFor:'Copiar para o caso {n}'});
+Object.assign(T.es,{thQ:'¿Te sirvió esta ruta?',thUp:'Me sirvió',thDn:'No me sirvió',thOk:'¡Gracias! Quedó registrada como útil.',thDup:'Ya la marcaste como útil en este caso.'});
+Object.assign(T.pt,{thQ:'Esta rota te ajudou?',thUp:'Ajudou',thDn:'Não ajudou',thOk:'Obrigado! Ficou registrada como útil.',thDup:'Você já marcou como útil neste caso.'});
