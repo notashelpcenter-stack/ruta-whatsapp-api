@@ -183,6 +183,8 @@ const CASOS=[
 ['how much time until my template is approved',['plantillas']],
 ['quiero quedarme con el numero pero cambiar de proveedor',['propiedad']],
 ['gracias por la ayuda',[]],
+['mi plantilla de autenticacion fue rechazada',['plantillas']],
+['meu modelo de autenticacao foi rejeitado',['plantillas']],
 ];
 let ok1=0,ok3=0;const fallos=[];
 for(const [m,exp] of CASOS){
