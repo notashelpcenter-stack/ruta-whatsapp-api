@@ -29,7 +29,8 @@ const rowPipe=e=>MKEYS.map(k=>cellTsv(k,e[k]).replace(/\|/g,'/')).join('|');
 // inFlight evita mandar dos veces el mismo id mientras su envío sigue en curso (p. ej. carga + evento "online").
 const inFlight=new Set();
 // En local (servidor de pruebas) no se envía nada: cada sesión de prueba dejaba una fila «abrir» en la hoja real (6 dic 2026).
-const LOCAL=typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+// La copia de prueba en /beta/ (6 dic 2026, pedido de TR) tampoco envía: así no mezcla filas con la versión publicada.
+const LOCAL=typeof location!=='undefined'&&(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/\/beta\//.test(location.pathname));
 function sendForm(e){
   if(!FORM.url||LOCAL||inFlight.has(e.id))return Promise.resolve();
   inFlight.add(e.id);
