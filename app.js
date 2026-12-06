@@ -102,8 +102,9 @@ const replyTpl=c=>len==='s'&&RS[c.id]?RS[c.id][lang]:c.r[lang];
 // al escribir el número. focus=true cuando el analista eligió el tema con un clic; si lo abrió el triaje mientras
 // escribe el mensaje, no se le quita el foco.
 let gated=false;
-// Formato real de los números de caso (TR, 29 nov 2026): solo dígitos, 6 o más. Frena números inventados como "1" o "x".
-const caseOk=()=>/^\d{6,}$/.test($('ncase').value.trim());
+// Formato real de los números de caso: solo dígitos, 15 o más (TR, 6 dic 2026; antes 6). Los avisos dicen "incorrecto"
+// sin decir cuántos dígitos lleva, a pedido de TR: el analista copia el número del CRM, no lo arma.
+const caseOk=()=>/^\d{15,}$/.test($('ncase').value.trim());
 function show(id,focus){
   const c=C.find(x=>x.id===id);if(!c)return;cur=id;
   gated=!caseOk();
@@ -116,7 +117,7 @@ ${conf?`<p class="conf" data-c="${conf}"><b>${tr('c'+conf)}</b> ${tr('c'+conf+'h
 <div class="ask"><b>${tr('ask')}</b> ${esc(F(c,'ask'))}</div>
 <div class="avoid tip"><b>${tr('avoid')}</b> ${esc(F(c,'avoid'))}</div>`;
   if(gated){
-    const n=$('ncase').value.trim().length,g=tr(n?'gatebad':'gate').replace('{n}',n).replace('{t}',F(c,'t'));
+    const n=$('ncase').value.trim().length,g=tr(n?'gatebad':'gate').replace('{t}',F(c,'t'));
     $('route').innerHTML=head+`<div class="empty">${esc(g)}</div>`;$('rstat').textContent=g;
     document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id));
     renderNote();if(focus)$('ncase').focus();return;
@@ -287,7 +288,7 @@ document.addEventListener('submit',e=>{
   f.m.setAttribute('aria-invalid',!m);
   if(!m){f.querySelector('.toast').textContent=tr('fneed');f.m.focus();return}
   // Sin número válido el "no resuelto" no se cruza con el DSAT, y es el evento que más importa (auditoría 29 nov 2026).
-  if(!caseOk()){f.querySelector('.toast').textContent=tr('ncreq');$('ncase').setAttribute('aria-invalid',true);$('ncase').focus();return}
+  if(!caseOk()){f.querySelector('.toast').textContent=tr($('ncase').value.trim()?'ncbad':'ncreq');$('ncase').setAttribute('aria-invalid',true);$('ncase').focus();return}
   flagged.add(k);const a=getLog(FK);a.push({t:new Date().toISOString(),c:k});setLog(a,FK);
   track('no_resuelto',{tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m]});renderLog();
   f.outerHTML=`<p class="toast" role="status">${tr('flagok')}</p>`;
