@@ -64,3 +64,11 @@ console.log('metricas.test: id correlativo OK')}
 const d=P('clave,valor\r\nconsultas,"1,234"\r\nanalistas_hoy,10\r\nactualizado,2026-12-06 19:41\r\nutil:plantillas,2\r\n,\r\n');
 assert.deepStrictEqual(d,{consultas:1234,analistas_hoy:10,actualizado:'2026-12-06 19:41','util:plantillas':2},'panel CSV');
 console.log('metricas.test: panel OK')}
+{const run=loc=>{let calls=0;const B=new Function('fetch','location',src+';return {track,evGet}')(()=>{calls++;return Promise.resolve()},loc);B.track('respuesta',{tema:'otp',caso:'1234567'});return {calls,v:B.evGet().pop().v}};
+const ver=/const VER='([^']*)'/.exec(src)[1];
+const b=run({hostname:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/beta/'});
+assert.strictEqual(b.calls,1,'la beta envía al formulario');assert.strictEqual(b.v,ver+'-beta','las filas de la beta llevan la versión con -beta');
+const r=run({hostname:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/'});
+assert.strictEqual(r.calls,1,'el sitio principal envía');assert.strictEqual(r.v,ver,'el sitio principal lleva la versión sin sufijo');
+assert.strictEqual(run({hostname:'127.0.0.1',pathname:'/'}).calls,0,'en local no se envía');
+console.log('metricas.test: beta OK')}
