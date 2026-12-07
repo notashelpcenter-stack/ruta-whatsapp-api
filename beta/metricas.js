@@ -5,7 +5,7 @@
 // quedan como respaldo por si el envío falla.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-06i';
+const VER='2026-12-06j';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -29,8 +29,8 @@ const rowPipe=e=>MKEYS.map(k=>cellTsv(k,e[k]).replace(/\|/g,'/')).join('|');
 // inFlight evita mandar dos veces el mismo id mientras su envío sigue en curso (p. ej. carga + evento "online").
 const inFlight=new Set();
 // En local (servidor de pruebas) no se envía nada: cada sesión de prueba dejaba una fila «abrir» en la hoja real (6 dic 2026).
-// La copia de prueba en /beta/ (6 dic 2026, pedido de TR) tampoco envía: así no mezcla filas con la versión publicada.
-const LOCAL=typeof location!=='undefined'&&(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/\/beta\//.test(location.pathname));
+const LOCAL=typeof location!=='undefined'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+const VEV=VER+(typeof location!=='undefined'&&/\/beta\//.test(location.pathname)?'-beta':'');
 function sendForm(e){
   if(!FORM.url||LOCAL||inFlight.has(e.id))return Promise.resolve();
   inFlight.add(e.id);
@@ -58,7 +58,7 @@ try{const a=evGet(),now=Date.now(),b=a.filter(e=>now-Date.parse(e.t)<(e.x?KEEP:K
 const SES=Date.now().toString(36)+rid().slice(0,4);let SEQ=0;
 function track(ev,data){
   // id: quita duplicados entre el formulario y el respaldo manual (un envío que llegó pero no se marcó, o un pegado doble).
-  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:AID+'-'+SES+'-'+(++SEQ),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);
+  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:AID+'-'+SES+'-'+(++SEQ),v:VEV},data),a=evGet();a.push(e);evSet(a);sendForm(e);
   if(typeof renderLog==='function')renderLog();
 }
 if(typeof addEventListener==='function'){addEventListener('online',retryPending);setTimeout(retryPending,3000)}
