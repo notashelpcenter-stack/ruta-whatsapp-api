@@ -29,6 +29,7 @@ for(const c of routes){
     const keys=[...t.matchAll(/\{([a-z]\w*)\}/g)].map(m=>m[1]);
     ok(keys.length>0&&keys.every(k=>D.L[k]),`${c.id}/${l} con enlace inexistente: ${keys.filter(k=>!D.L[k])}`);
     ok(!/undefined|null/.test(t),`${c.id}/${l} con undefined/null`);
+    ok(!/(Guía oficial|Guia oficial|Official guide):\n[^{]/.test(t),`${c.id}/${l} con «Guía oficial:» sin enlace`);
   }
 }
 const cau=routes.filter(c=>c.cau);
