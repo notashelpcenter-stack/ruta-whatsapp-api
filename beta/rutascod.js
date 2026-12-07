@@ -261,7 +261,7 @@ for(const r of CODES){
   const links=[...new Set([...extra,r[5],'err'])].filter(l=>L[l]);
   const reply=l=>{const t=CT[l],wi=l==='es'?2:l==='pt'?3:4;
     return [t.h.replace('{c}',k).replace('{m}',mean[l]),'',t.s,...steps.map((s,i)=>`${i+1}. ${CS[s][LI[l]]}`),'',t.w.replace('{w}',CW[w][wi]),'',
-      t.g,...links.filter(l2=>l2!=='err').map(l2=>`{${l2}}`),t.e,'{err}','',t.end].join('\n')};
+      ...(links.length>1?[t.g,...links.filter(l2=>l2!=='err').map(l2=>`{${l2}}`)]:[]),t.e,'{err}','',t.end].join('\n')};
   C.push({id:'cod_'+k,cod:k,hide:true,rev:'2026-12-05',k:[],links,
     t:CT.es.t.replace('{c}',k).replace('{m}',mean.es.replace(/\.$/,'')),
     what:mean.es+' Quién lo resuelve: '+CW[w][0],ask:CQ[a][0],avoid:CV[v][0],cau:CCA[k]&&CCA[k].map(x=>[x[0],x[2]]),r:{es:reply('es'),pt:reply('pt'),en:reply('en')}});
