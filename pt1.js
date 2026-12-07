@@ -59,6 +59,7 @@ hintn:'Abre sozinha quando você copia a resposta. Tudo é obrigatório, exceto 
 Object.assign(LPT,{auth:'Modelos de autenticação (códigos OTP)',ttl:'Tempo de vida das mensagens (TTL)',abp:'Boas práticas para autenticar usuários pelo WhatsApp'});
 // Rutas por código de error (6 dic 2026).
 Object.assign(T.es,{codGo:'Ver solución paso a paso',codGoT:'Abrir la ruta de solución de este código',codCom:'Lo que reporta la comunidad (no oficial)'});
+Object.assign(T.es,{cauH:'Causas posibles según Meta:',cauP:'paso',cauPs:'pasos'});Object.assign(T.pt,{cauH:'Causas possíveis segundo a Meta:',cauP:'passo',cauPs:'passos'});
 Object.assign(T.pt,{codGo:'Ver solução passo a passo',codGoT:'Abrir a rota de solução deste código',codCom:'O que a comunidade relata (não oficial)'});
 // Etiquetas Oficial/Comunidad iguales en la ruta y en la tabla de códigos (6 dic 2026).
 Object.assign(T.es,{offB:'Oficial Meta',comB:'Comunidad (no oficial)',replySrc:'Respuesta armada con la documentación oficial de Meta'});

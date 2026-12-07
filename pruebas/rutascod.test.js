@@ -31,6 +31,16 @@ for(const c of routes){
     ok(!/undefined|null/.test(t),`${c.id}/${l} con undefined/null`);
   }
 }
+const cau=routes.filter(c=>c.cau);
+ok(cau.length>=6,`solo ${cau.length} códigos con causas posibles`);
+for(const c of cau){
+  const pasos=(c.r.es.match(/\n\d+\. /g)||[]).length,pt=D.CPT[c.id].cau;
+  ok(c.cau.length>=2&&pt&&pt.length===c.cau.length,`${c.id}: causas incompletas o sin PT`);
+  for(const [i,[t,p]] of c.cau.entries()){
+    ok(t.length>5&&pt[i][0].length>5&&pt[i][0]!==t,`${c.id}: causa ${i+1} vacía o sin traducir`);
+    ok(p.length>0&&p.every(x=>x>=1&&x<=pasos)&&JSON.stringify(pt[i][1])===JSON.stringify(p),`${c.id}: causa ${i+1} apunta a un paso inexistente`);
+  }
+}
 // El significado de 130403 se corrigió según la tabla oficial: la empresa bloqueó al usuario, no al revés.
 ok(/empresa bloque/i.test(routes.find(c=>c.cod==='130403').r.es),'130403 debe decir que la empresa bloqueó al usuario');
 
