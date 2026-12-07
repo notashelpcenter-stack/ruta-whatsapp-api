@@ -124,6 +124,7 @@ function show(id,focus){
   const head=`<p class="step">${tr('rstep')}</p><div class="route-h"><h2>${esc(F(c,'t'))}</h2></div>
 ${conf?`<p class="conf" data-c="${conf}"><b>${tr('c'+conf)}</b> ${tr('c'+conf+'h')}</p>`:''}
 <p class="what"><b>${tr('what')}</b> ${esc(F(c,'what'))}</p>
+${c.cau?`<div class="cau"><b>${tr('cauH')}</b><ul>${F(c,'cau').map(([t,p])=>`<li>${esc(t)} <span class="cs">→ ${tr(p.length>1?'cauPs':'cauP')} ${p.join(', ')}</span></li>`).join('')}</ul></div>`:''}
 <div class="ask"><b>${tr('ask')}</b> ${esc(F(c,'ask'))}</div>
 <div class="avoid tip"><b>${tr('avoid')}</b> ${esc(F(c,'avoid'))}</div>`;
   if(gated){

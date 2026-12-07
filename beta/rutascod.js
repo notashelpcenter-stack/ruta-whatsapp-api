@@ -242,6 +242,14 @@ es:{h:"Entiendo que le aparece el error {c} de la API de WhatsApp. Según la doc
 pt:{h:"Entendo que aparece o erro {c} da API do WhatsApp. Segundo a documentação oficial da Meta, significa: {m}",s:"Para resolver:",w:"Quem deve fazer isso: {w}.",g:"Guia oficial:",e:"Tabela oficial de códigos de erro:",end:"Este canal não administra a API do WhatsApp, por isso compartilho o caminho oficial. Posso ajudar em algo mais?",t:"Erro {c}: {m}"},
 en:{h:"I understand you're getting WhatsApp API error {c}. According to Meta's official documentation, it means: {m}",s:"To fix it:",w:"Who needs to do it: {w}.",g:"Official guide:",e:"Official error codes table:",end:"This channel doesn't manage the WhatsApp API, so I'm sharing the official path. Is there anything else I can help with?"}
 };
+const CCA={
+'0':[["El token venció.","O token venceu.",[2,3]],["Se invalidó el token o se bloqueó el acceso de la app.","O token foi invalidado ou o acesso do app foi bloqueado.",[1,2]]],
+'10':[["Falta un permiso o se retiró.","Falta uma permissão ou ela foi removida.",[1,2]],["La app o la cuenta no es elegible.","O app ou a conta não é elegível.",[3]]],
+'131031':[["La cuenta está restringida.","A conta está restrita.",[1,3,4]],["Los datos no coinciden con la cuenta, por ejemplo un PIN incorrecto.","Os dados não coincidem com a conta, por exemplo um PIN incorreto.",[2]]],
+'1':[["Caída o error del servidor de Meta.","Queda ou erro no servidor da Meta.",[1]],["La solicitud es inválida.","A solicitação é inválida.",[2]]],
+'100':[["Parámetros mal escritos o con formato o largo incorrecto.","Parâmetros escritos errado ou com formato ou tamanho incorreto.",[1]],["Se usó un ID equivocado.","Foi usado um ID errado.",[2]],["En la API de mensajes de marketing, se envió algo que no es una plantilla.","Na API de mensagens de marketing, foi enviado algo que não é um modelo.",[3]]],
+'131026':[["El destinatario no tiene WhatsApp.","O destinatário não tem WhatsApp.",[1,4]],["No aceptó los términos más recientes de WhatsApp.","Não aceitou os termos mais recentes do WhatsApp.",[2,4]],["Usa una versión antigua de WhatsApp.","Usa uma versão antiga do WhatsApp.",[3,4]]]
+};
 const LI={es:0,pt:1,en:2};
 // Corrección de la tabla (5 dic 2026): según la tabla oficial, 130403 es que la EMPRESA bloqueó al usuario, no al revés.
 {const r=CODES.find(x=>x[0]==='130403');if(r){r[2]='La empresa bloqueó a este usuario en WhatsApp.';r[3]='No reintentar: desbloquear al usuario antes de volver a escribirle.'}
@@ -256,6 +264,6 @@ for(const r of CODES){
       t.g,...links.filter(l2=>l2!=='err').map(l2=>`{${l2}}`),t.e,'{err}','',t.end].join('\n')};
   C.push({id:'cod_'+k,cod:k,hide:true,rev:'2026-12-05',k:[],links,
     t:CT.es.t.replace('{c}',k).replace('{m}',mean.es.replace(/\.$/,'')),
-    what:mean.es+' Quién lo resuelve: '+CW[w][0],ask:CQ[a][0],avoid:CV[v][0],r:{es:reply('es'),pt:reply('pt'),en:reply('en')}});
-  CPT['cod_'+k]={t:CT.pt.t.replace('{c}',k).replace('{m}',mean.pt.replace(/\.$/,'')),what:mean.pt+' Quem resolve: '+CW[w][1],ask:CQ[a][1],avoid:CV[v][1]};
+    what:mean.es+' Quién lo resuelve: '+CW[w][0],ask:CQ[a][0],avoid:CV[v][0],cau:CCA[k]&&CCA[k].map(x=>[x[0],x[2]]),r:{es:reply('es'),pt:reply('pt'),en:reply('en')}});
+  CPT['cod_'+k]={t:CT.pt.t.replace('{c}',k).replace('{m}',mean.pt.replace(/\.$/,'')),what:mean.pt+' Quem resolve: '+CW[w][1],ask:CQ[a][1],avoid:CV[v][1],cau:CCA[k]&&CCA[k].map(x=>[x[1],x[2]])};
 }
