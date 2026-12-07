@@ -5,7 +5,7 @@
 // quedan como respaldo por si el envío falla.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-06e';
+const VER='2026-12-06f';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -79,7 +79,7 @@ function markCopied(){evSet(evGet().map(e=>Object.assign(e,{x:1})))}
 // porque lo publicado en la web lo puede abrir cualquiera que tenga el enlace. url vacía = no se muestra nada.
 // "analistas_hoy" vuelve a 0 cada día porque la hoja usa TODAY() con la zona de São Paulo; "consultas" acumula.
 // El CSV publicado redirige (307) a doc-…-sheets.googleusercontent.com: por eso la CSP permite ese dominio en connect-src.
-const PANEL={url:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTn_it8ETtgfl4QkmS58B1LeZONYmdL779YeGUDYzA_qoSgtu2GoXT0ci1SE7p7bWDj4CA4-kUWfvfN/pub?gid=10&single=true&output=csv',cada:5*60e3};
+const PANEL={url:'',cada:5*60e3};
 let PANELD=null;
 // Celdas entre comillas por si la hoja agrega separador de miles ("1,234"): se quedan solo los dígitos.
 function parsePanel(csv){
