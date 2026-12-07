@@ -5,7 +5,7 @@
 // quedan como respaldo por si el envío falla.
 const MK='waRuta.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-06c';
+const VER='2026-12-06e';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -50,9 +50,15 @@ function retryPending(){
 // meses de números de caso en el navegador (auditoría 2 dic 2026). Los pendientes no se tocan: son el respaldo.
 const KEEP=7*864e5,KEEP_P=30*864e5;
 try{const a=evGet(),now=Date.now(),b=a.filter(e=>now-Date.parse(e.t)<(e.x?KEEP:KEEP_P)).map(({comentario,...e})=>e);if(b.length!==a.length||a.some(e=>'comentario' in e))evSet(b)}catch(e){}
+// id correlativo (6 dic 2026, pedido de TR): "analista-sesión-n", con n=1,2,3… en cada carga de la página.
+// Con no-cors una fila perdida no se ve; con n seguido la hoja detecta el hueco (n=41 y 43 → falta 42).
+// La sesión (hora de carga + azar) y el contador en memoria hacen el id único aunque haya dos pestañas: un contador
+// compartido en localStorage podía repetir número entre pestañas, y la hoja borraría la segunda fila como duplicada.
+// shortcut: si se pierden las últimas filas de una sesión no hay hueco que las delate; aceptable mientras sean pocas.
+const SES=Date.now().toString(36)+rid().slice(0,4);let SEQ=0;
 function track(ev,data){
   // id: quita duplicados entre el formulario y el respaldo manual (un envío que llegó pero no se marcó, o un pegado doble).
-  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:rid(),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);
+  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:AID+'-'+SES+'-'+(++SEQ),v:VER},data),a=evGet();a.push(e);evSet(a);sendForm(e);
   if(typeof renderLog==='function')renderLog();
 }
 if(typeof addEventListener==='function'){addEventListener('online',retryPending);setTimeout(retryPending,3000)}
@@ -68,3 +74,22 @@ function cellTsv(k,v){
 const rowsTsv=list=>list.map(e=>MKEYS.map(k=>cellTsv(k,e[k])).join('\t')).join('\n');
 const pending=()=>evGet().filter(e=>!e.x);
 function markCopied(){evSet(evGet().map(e=>Object.assign(e,{x:1})))}
+// Panel del equipo (6 dic 2026, pedido de TR): el sitio lee la pestaña "panel" de la hoja publicada en la web como CSV.
+// Solo trae totales (consultas, analistas de hoy y «Me sirvió» por tema): ningún número de caso ni id de analista,
+// porque lo publicado en la web lo puede abrir cualquiera que tenga el enlace. url vacía = no se muestra nada.
+// "analistas_hoy" vuelve a 0 cada día porque la hoja usa TODAY() con la zona de São Paulo; "consultas" acumula.
+// El CSV publicado redirige (307) a doc-…-sheets.googleusercontent.com: por eso la CSP permite ese dominio en connect-src.
+const PANEL={url:'https://docs.google.com/spreadsheets/d/e/2PACX-1vTn_it8ETtgfl4QkmS58B1LeZONYmdL779YeGUDYzA_qoSgtu2GoXT0ci1SE7p7bWDj4CA4-kUWfvfN/pub?gid=10&single=true&output=csv',cada:5*60e3};
+let PANELD=null;
+// Celdas entre comillas por si la hoja agrega separador de miles ("1,234"): se quedan solo los dígitos.
+function parsePanel(csv){
+  const d={};
+  for(const l of String(csv).split(/\r?\n/).slice(1)){const m=/^"?([^",]+)"?,"?([^"]*)"?$/.exec(l.trim());if(m)d[m[1]]=m[1]==='actualizado'?m[2]:+(m[2].replace(/\D/g,'')||0)}
+  return d;
+}
+function loadPanel(){
+  if(!PANEL.url)return Promise.resolve();
+  return fetch(PANEL.url,{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject(r.status))
+    .then(t=>{const d=parsePanel(t);if('consultas' in d){PANELD=d;if(typeof renderPanel==='function')renderPanel()}}).catch(()=>{});
+}
+if(typeof setInterval==='function'&&typeof document!=='undefined'){setTimeout(loadPanel,500);setInterval(loadPanel,PANEL.cada)}

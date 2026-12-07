@@ -30,7 +30,6 @@ mve:['Requisitos de Meta Verified para empresas','https://www.facebook.com/busin
 faq:['Centro de ayuda de WhatsApp (app)','https://faq.whatsapp.com/'],
 pay:['Agregar un método de pago (Centro de ayuda)','https://www.facebook.com/business/help/488291839463771'],
 bill:['Facturación y pagos de Meta Business Suite','https://business.facebook.com/billing_hub/'],
-billh:['Cómo funciona la facturación de WhatsApp (Centro de ayuda)','https://www.facebook.com/business/help/2225184664363779?id=2129163877102343'],
 ds:['Soporte directo (botón "Hacer una pregunta")','https://business.facebook.com/direct-support/'],
 dsi:['Qué es el Soporte directo (Centro de ayuda)','https://www.facebook.com/business/help/182669425521252'],
 bcs:['Soporte para clientes de socios: facturación y cambio de socio',D+'solution-providers/support/business-customer-support/'],
