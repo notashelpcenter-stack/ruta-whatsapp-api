@@ -196,7 +196,7 @@ function copyNote(){
   // registrar y limpiar solo si la copia funcionó: si falla, la nota sigue en pantalla
   // La fila "nota" junta número de caso y cómo se respondió: es la que se cruza con la encuesta CSAT/DSAT.
   const caso=$('ncase').value.trim(),R=lastR&&lastR.tema===cur?lastR:{tema:cur};
-  copy(noteText(),m,tr('nok'),()=>{if(!logged.has(cur+'|'+caso))addLog(cur);track('nota',Object.assign({},R,{caso}));newCase('✓ '+tr('nok'))});
+  copy(noteText(),m,tr('nok'),()=>{if(!logged.has(cur+'|'+caso))addLog(cur);if(!evGet().some(e=>e.ev==='nota'&&e.tema===cur&&e.caso===caso))track('nota',Object.assign({},R,{caso}));newCase('✓ '+tr('nok'))});
 }
 function addLink(){
   const u=$('nlu').value.trim();let ok=false;
