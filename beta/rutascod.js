@@ -34,6 +34,11 @@ tplEdge:["Mover las variables para que el texto no empiece ni termine con una va
 tplMax:["Una cuenta admite hasta 250 plantillas: eliminar las que ya no use en WhatsApp Manager > Plantillas de mensajes y volver a crear la nueva.","Uma conta aceita até 250 modelos: excluir os que não usa mais no WhatsApp Manager > Modelos de mensagem e criar o novo de novo.","An account allows up to 250 templates: delete unused ones in WhatsApp Manager > Message templates and create the new one again."],
 migExists:["El número ya está en esta cuenta: buscarlo en WhatsApp Manager > Números de teléfono en vez de agregarlo otra vez, o usar un número distinto.","O número já está nesta conta: procurá-lo no WhatsApp Manager > Números de telefone em vez de adicioná-lo de novo, ou usar outro número.","The number is already in this account: find it in WhatsApp Manager > Phone numbers instead of adding it again, or use a different number."],
 regNormal:["Ese número no está en migración: agregarlo, verificarlo (código por SMS o llamada) y registrarlo con el flujo normal.","Esse número não está em migração: adicioná-lo, verificá-lo (código por SMS ou ligação) e registrá-lo pelo fluxo normal.","That number isn't being migrated: add it, verify it (SMS or call code) and register it through the normal flow."],
+// 2388091 (8 dic 2026): pasos concretos del flujo normal, según la página oficial de registro de números
+// (agregar → verificar con código → registrar con el PIN de dos pasos).
+regAdd:["Agregar el número en WhatsApp Manager > Números de teléfono (o en el alta del proveedor, si usa uno).","Adicionar o número no WhatsApp Manager > Números de telefone (ou no cadastro do provedor, se usar um).","Add the number in WhatsApp Manager > Phone numbers (or in your provider's onboarding, if you use one)."],
+regVer:["Verificarlo con el código que llega por SMS o por llamada a ese número.","Verificá-lo com o código que chega por SMS ou por ligação para esse número.","Verify it with the code sent by SMS or voice call to that number."],
+regPin:["Registrarlo en la API con el PIN de verificación en dos pasos de 6 dígitos (si el número todavía no tenía PIN, el que se use en este paso queda como PIN).","Registrá-lo na API com o PIN de verificação em duas etapas de 6 dígitos (se o número ainda não tinha PIN, o usado nesta etapa passa a ser o PIN).","Register it on the API with the 6-digit two-step verification PIN (if the number had no PIN yet, the one used in this step becomes its PIN)."],
 ame1:["Con el nuevo modelo de cuentas de WhatsApp (octubre de 2026), Meta ya no permite migrar números entre cuentas o proveedores.","Com o novo modelo de contas do WhatsApp (outubro de 2026), a Meta não permite mais migrar números entre contas ou provedores.","With the new WhatsApp account model (October 2026), Meta no longer allows migrating numbers between accounts or providers."],
 ame2:["Para trabajar con otro proveedor, el dueño comparte su cuenta de WhatsApp con ese proveedor y el número queda donde está.","Para trabalhar com outro provedor, o dono compartilha sua conta do WhatsApp com esse provedor e o número fica onde está.","To work with another provider, the owner shares their WhatsApp account with that provider and the number stays where it is."],
 ame3:["Leer el texto del error: si pide agregar el número directamente, agregarlo y verificarlo; si pide un nombre visible aprobado, aprobarlo primero; si es un error genérico de migración, reintentar más tarde.","Ler o texto do erro: se pedir para adicionar o número diretamente, adicioná-lo e verificá-lo; se pedir um nome de exibição aprovado, aprová-lo primeiro; se for um erro genérico de migração, tentar mais tarde.","Read the error text: if it asks to add the number directly, add and verify it; if it asks for an approved display name, get it approved first; if it's a generic migration error, retry later."],
@@ -167,7 +172,9 @@ const CRT={
 '2388299':['admin','tpl','gen',['tplEdge','tplReadMsg'],[],"The template starts or ends with a variable."],
 '2388019':['admin','tpl','gen',['tplMax'],[],"The account reached its maximum number of templates."],
 '2388012':['admin','reg','gen',['migExists'],['pn'],"The phone number already exists in this WhatsApp account."],
-'2388091':['dev','reg','mig',['regNormal'],['reg'],"The number isn't being migrated, so this registration code doesn't apply."],
+'2388091':['dev','reg','mig',['regAdd','regVer','regPin','ame2'],['reg','ame'],"The number isn't being migrated, so this registration code doesn't apply.",
+  "El número no está en proceso de migración, por eso no aplica el código de registro de migración que se usó.",
+  "O número não está em processo de migração, por isso não se aplica o código de registro de migração que foi usado."],
 '2388093':['dev','reg','mig',['regNormal'],['reg'],"The number isn't being migrated, so this verification doesn't apply."],
 '2388103':['partner','reg','mig',['ame1','ame2','ame3','dsTicket'],['ame'],"The phone number can't be migrated."],
 '2494100':['wait','gen','wait',['maint','dsTicket'],[],"The business phone number is in maintenance mode."],
@@ -248,6 +255,7 @@ const CCA={
 '131031':[["La cuenta está restringida.","A conta está restrita.",[1,3,4]],["Los datos no coinciden con la cuenta, por ejemplo un PIN incorrecto.","Os dados não coincidem com a conta, por exemplo um PIN incorreto.",[2]]],
 '1':[["Caída o error del servidor de Meta.","Queda ou erro no servidor da Meta.",[1]],["La solicitud es inválida.","A solicitação é inválida.",[2]]],
 '100':[["Parámetros mal escritos o con formato o largo incorrecto.","Parâmetros escritos errado ou com formato ou tamanho incorreto.",[1]],["Se usó un ID equivocado.","Foi usado um ID errado.",[2]],["En la API de mensajes de marketing, se envió algo que no es una plantilla.","Na API de mensagens de marketing, foi enviado algo que não é um modelo.",[3]]],
+'2388091':[["Se usó el flujo de migración con un número que no estaba marcado para migrar: corresponde el registro normal.","Foi usado o fluxo de migração com um número que não estava marcado para migrar: o correto é o registro normal.",[1,2,3]],["En realidad se quería pasar el número a otro proveedor: con el modelo nuevo de cuentas (oct 2026) eso ya no se hace migrando.","Na verdade, a ideia era levar o número para outro provedor: com o novo modelo de contas (out 2026) isso não é mais feito por migração.",[4]]],
 '131026':[["El destinatario no tiene WhatsApp.","O destinatário não tem WhatsApp.",[1,4]],["No aceptó los términos más recientes de WhatsApp.","Não aceitou os termos mais recentes do WhatsApp.",[2,4]],["Usa una versión antigua de WhatsApp.","Usa uma versão antiga do WhatsApp.",[3,4]]]
 };
 const LI={es:0,pt:1,en:2};
@@ -262,7 +270,7 @@ for(const r of CODES){
   const reply=l=>{const t=CT[l],wi=l==='es'?2:l==='pt'?3:4;
     return [t.h.replace('{c}',k).replace('{m}',mean[l]),'',t.s,...steps.map((s,i)=>`${i+1}. ${CS[s][LI[l]]}`),'',t.w.replace('{w}',CW[w][wi]),'',
       ...(links.length>1?[t.g,...links.filter(l2=>l2!=='err').map(l2=>`{${l2}}`)]:[]),t.e,'{err}','',t.end].join('\n')};
-  C.push({id:'cod_'+k,cod:k,hide:true,rev:'2026-12-05',k:[],links,
+  C.push({id:'cod_'+k,cod:k,hide:true,rev:({'2388091':'2026-12-08'})[k]||'2026-12-05',k:[],links,
     t:CT.es.t.replace('{c}',k).replace('{m}',mean.es.replace(/\.$/,'')),
     what:mean.es+' Quién lo resuelve: '+CW[w][0],ask:CQ[a][0],avoid:CV[v][0],cau:CCA[k]&&CCA[k].map(x=>[x[0],x[2]]),r:{es:reply('es'),pt:reply('pt'),en:reply('en')}});
   CPT['cod_'+k]={t:CT.pt.t.replace('{c}',k).replace('{m}',mean.pt.replace(/\.$/,'')),what:mean.pt+' Quem resolve: '+CW[w][1],ask:CQ[a][1],avoid:CV[v][1],cau:CCA[k]&&CCA[k].map(x=>[x[1],x[2]])};
