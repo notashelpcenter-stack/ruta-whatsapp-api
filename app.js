@@ -16,6 +16,7 @@ const ES={},ESP={};
 document.querySelectorAll('[data-i]').forEach(el=>ES[el.dataset.i]=el.innerHTML);
 document.querySelectorAll('[data-p]').forEach(el=>ESP[el.dataset.p]=el.placeholder);
 function fill(txt){return txt.replace(/\{(\w+)\}/g,(m,k)=>L[k]?L[k][1]:m)}
+const lt=s=>esc(s).replace(/«([^»]+)»/g,(m,t)=>{const d=C.find(x=>!x.hide&&esc(F(x,'t'))===t);return d?`«<button type="button" class="lnk" data-c="${d.id}">${t}</button>»`:m});
 // copying: copiados en curso; casos.js no deja cambiar de pestaña mientras el callback no haya terminado (6 dic 2026).
 let copying=0;
 function copy(text,el,ok,then){
@@ -123,10 +124,11 @@ function show(id,focus){
   // El aviso es neutro mientras escribe: el rojo (aria-invalid) sale solo en blur o al intentar copiar.
   const head=`<p class="step">${tr('rstep')}</p><div class="route-h"><h2>${esc(F(c,'t'))}</h2></div>
 ${conf?`<p class="conf" data-c="${conf}"><b>${tr('c'+conf)}</b> ${tr('c'+conf+'h')}</p>`:''}
-<p class="what"><b>${tr('what')}</b> ${esc(F(c,'what'))}</p>
-${c.cau?`<div class="cau"><b>${tr('cauH')}</b><ul>${F(c,'cau').map(([t,p])=>`<li>${esc(t)} <span class="cs">→ ${tr(p.length>1?'cauPs':'cauP')} ${p.join(', ')}</span></li>`).join('')}</ul></div>`:''}
-<div class="ask"><b>${tr('ask')}</b> ${esc(F(c,'ask'))}</div>
-<div class="avoid tip"><b>${tr('avoid')}</b> ${esc(F(c,'avoid'))}</div>`;
+<p class="what"><b>${tr('what')}</b> ${lt(F(c,'what'))}</p>
+${c.cau?`<div class="cau"><b>${tr('cauH')}</b><ul>${F(c,'cau').map(([t,p])=>`<li>${lt(t)} <span class="cs">→ ${p.length?tr(p.length>1?'cauPs':'cauP')+' '+p.join(', '):tr('cauAlt')}</span></li>`).join('')}</ul></div>`:''}
+${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'why').map(([n,t,src])=>`<li><b>${n==='+'?tr('whyAlt'):tr('cauP')+' '+n}:</b> ${lt(t)}${src?` <span class="cs src">${tr('whySrc')}: ${src.map(k=>`<a href="${esc(L[k][1])}" target="_blank" rel="noopener">${esc(lab(k))}</a>`).join(' · ')}</span>`:''}</li>`).join('')}</ul></details>`:''}
+<div class="ask"><b>${tr('ask')}</b> ${lt(F(c,'ask'))}</div>
+<div class="avoid tip"><b>${tr('avoid')}</b> ${lt(F(c,'avoid'))}</div>`;
   if(gated){
     const n=$('ncase').value.trim().length,g=tr(n?'gatebad':'gate').replace('{t}',F(c,'t'));
     $('route').innerHTML=head+`<div class="empty">${esc(g)}</div>`;$('rstat').textContent=g;
@@ -245,7 +247,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='uilang'){ui=ui==='pt'?'es':'pt';if(!langMan)lang=det||ui;try{localStorage.setItem('waRuta.ui',ui)}catch(x){}applyUI();return}
   if(b.id==='theme'){const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('waRuta.theme',t)}catch(x){}themeLabel();return}
-  if(b.dataset.c){conf=null;pick=b.classList.contains('par')?'parecido':'manual';show(b.dataset.c,true);autoCur=false;if(innerWidth<860&&!gated)$('route').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.c){conf=null;pick=b.classList.contains('par')?'parecido':'manual';show(b.dataset.c,true);autoCur=false;if((innerWidth<860||b.classList.contains('lnk'))&&!gated)$('route').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.l){lang=b.dataset.l;langMan=true;show(cur);return}
   if(b.dataset.len){len=b.dataset.len;try{localStorage.setItem('waRuta.len',len)}catch(x){}show(cur);return}
   if(b.dataset.cd){openCodes(b.dataset.cd);return}
