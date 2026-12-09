@@ -16,16 +16,40 @@ const ES={},ESP={};
 document.querySelectorAll('[data-i]').forEach(el=>ES[el.dataset.i]=el.innerHTML);
 document.querySelectorAll('[data-p]').forEach(el=>ESP[el.dataset.p]=el.placeholder);
 function fill(txt){return txt.replace(/\{(\w+)\}/g,(m,k)=>L[k]?L[k][1]:m)}
+const lt=s=>esc(s).replace(/«([^»]+)»/g,(m,t)=>{const d=C.find(x=>!x.hide&&esc(F(x,'t'))===t);return d?`«<a href="#route" class="lnk" data-c="${d.id}">${t}</a>»`:m});
+// copying: copiados en curso; casos.js no deja cambiar de pestaña mientras el callback no haya terminado (6 dic 2026).
+let copying=0;
 function copy(text,el,ok,then){
-  const done=()=>{if(then)then();el.textContent=ok||tr('copied');setTimeout(()=>{el.textContent=''},1800)};
-  try{navigator.clipboard.writeText(text).then(done,()=>{el.textContent=tr('nocopy')})}catch(e){el.textContent=tr('nocopy')}
+  const done=()=>{copying--;if(then)then();el.textContent=ok||tr('copied');setTimeout(()=>{el.textContent=''},1800)};
+  try{copying++;navigator.clipboard.writeText(text).then(done,()=>{copying--;el.textContent=tr('nocopy')})}catch(e){copying=Math.max(0,copying-1);el.textContent=tr('nocopy')}
 }
 function catBtn(c,par){return `<button type="button" data-c="${c.id}" aria-pressed="${cur===c.id}"${par?` class="par" title="${tr('parh')}"`:''}>${esc(F(c,'t'))}${par?`<span class="ptag">${tr('par')}</span>`:''}</button>`}
 // Confianza: ALTA si el 1.º le saca 2+ puntos al 2.º; MEDIA si coincide solo él y por poco; BAJA si otro tema queda a 1 punto.
 // Medido en el banco (29 nov 2026): con "1 punto = baja", 36 de ~105 aciertos salían como baja y el aviso perdía valor.
 const level=sc=>{const d=sc[0].s-(sc[1]?sc[1].s:0);return d>=2?'A':sc[1]?'B':'M'};
 // none: botón de "sin sugerencia"; registra sin tema aunque haya otro abierto (antes guardaba el tema viejo).
-const flagBtn=none=>`<span class="row" style="margin:0"><span class="toast" role="status"></span><button type="button" data-flag${none?'="none"':''}>${tr('flag')}</button></span>`;
+const flagBtn=(none,l)=>`<span class="row" style="margin:0"><span class="toast" role="status"></span><button type="button" data-flag${none?'="none"':''}>${l||tr('flag')}</button></span>`;
+// Pulgares (6 dic 2026): opinión del ANALISTA sobre la ruta, no si el cliente quedó resuelto (eso lo da el CSAT).
+// 👎 abre el mismo formulario de motivos que «Marcar»; 👍 manda el evento "util" una vez por caso y tema.
+const isUtil=(t,c)=>evGet().some(e=>e.ev==='util'&&e.tema===t&&e.caso===c);
+const thumbs=()=>`<div class="thumbs" role="group" aria-label="${esc(tr('thQ'))}"><span class="thq">${esc(tr('thQ'))}</span><button type="button" class="th up" data-thup aria-pressed="${isUtil(cur,$('ncase').value.trim())}">👍 ${esc(tr('thUp'))}</button>${flagBtn(0,'👎 '+esc(tr('thDn')))}<span class="toast thmsg" id="thmsg" role="status"></span>${thN(cur)}</div>`;
+// Cuántos casos del equipo marcaron «Me sirvió» en esta ruta, según la hoja (panel). Sin dato o en 0 no se muestra.
+const thN=t=>{const n=PANELD&&PANELD['util:'+t];return n?`<span class="thn" title="${esc(tr('thNt'))}">👍 ${esc(tr('thN').replace('{n}',n.toLocaleString(ui==='pt'?'pt-BR':'es')))}</span>`:''};
+const EYE='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M1.5 12S5.5 5 12 5s10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+// Cabecera: ojo con los analistas de hoy (sin la palabra «hoy», pedido de TR) y el total de consultas acumulado.
+function renderPanel(){
+  const s=$('stat');if(!s||!PANELD)return;const f=n=>(n||0).toLocaleString(ui==='pt'?'pt-BR':'es');
+  s.innerHTML=`<span class="st" title="${esc(tr('stUt'))}" aria-label="${esc(tr('stUt'))}: ${f(PANELD.analistas_hoy)}">${EYE}<b>${f(PANELD.analistas_hoy)}</b></span><span class="st" title="${esc(tr('stCt'))}"><b>${f(PANELD.consultas)}</b> ${esc(tr('stC'))}</span>`;
+  s.hidden=false;
+  document.querySelectorAll('.thumbs').forEach(b=>{const o=b.querySelector('.thn');if(o)o.remove();b.insertAdjacentHTML('beforeend',thN(cur))});
+}
+function thumbUp(b){
+  const caso=$('ncase').value.trim(),m=$('thmsg');
+  if(isUtil(cur,caso)){m.textContent=tr('thDup');return}
+  // Mismos campos que la respuesta, para comparar 👍 por tema, idioma, largo, confianza y origen (auto, manual, codigo…).
+  track('util',{tema:cur,caso,idioma:lang,largo:len==='s'&&RS[cur]?'corta':'completa',conf:conf||'',origen:pick});
+  b.setAttribute('aria-pressed',true);m.textContent=tr('thOk');
+}
 // Las rutas por código (rutascod.js) son temas ocultos: se llega a ellas por el código, no por la lista (6 dic 2026).
 function renderAll(){$('all').innerHTML=C.filter(c=>!c.hide).map(c=>catBtn(c)).join('')}
 // Alerta arriba con el significado del código: antes solo se filtraba la tabla, que queda fuera de la vista (pedido de TR, 25 nov 2026).
@@ -69,7 +93,7 @@ function emptyRoute(msg){
 // done: confirmación que se muestra en el panel de la ruta, porque la nota se pliega al cerrar el caso.
 function newCase(done){
   $('msg').value='';$('ncase').value='';$('ncase').removeAttribute('aria-invalid');lastR=null;gated=false;clearNote();autoCur=false;langMan=false;det=null;lang=ui;logged.clear();flagged.clear();emptyRoute(done||'');if(done)$('rstat').textContent=done;$('notebox').open=false;
-  $('code').value='';autoCode=false;renderCodes();suggest();$('allbox').open=true;$('msg').focus();
+  $('code').value='';autoCode=false;renderCodes();suggest();$('allbox').open=true;$('ncase').focus();
 }
 // Troubleshooting de la comunidad: va después de la ruta oficial, con aviso fijo y plegado por problema,
 // para que no se confunda con la respuesta de Meta (pedido de TR, 25 nov 2026).
@@ -77,7 +101,7 @@ function newCase(done){
 // Los de Meta sí se copian y entran a la nota marcados [Meta], porque QA revisa qué enlaces se dieron.
 function comBlock(id){
   const cm=COM[id];if(!cm)return'';
-  return `<section class="com" aria-labelledby="comh"><h3 id="comh">${tr('comH')}</h3>
+  return `<section class="com" aria-labelledby="comh"><h3 id="comh"><span class="tc">${esc(tr('comB'))}</span> ${tr('comH')}</h3>
 <p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p>
 ${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol>${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
 <p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(x.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
@@ -89,8 +113,9 @@ const replyTpl=c=>len==='s'&&RS[c.id]?RS[c.id][lang]:c.r[lang];
 // al escribir el número. focus=true cuando el analista eligió el tema con un clic; si lo abrió el triaje mientras
 // escribe el mensaje, no se le quita el foco.
 let gated=false;
-// Formato real de los números de caso (TR, 29 nov 2026): solo dígitos, 6 o más. Frena números inventados como "1" o "x".
-const caseOk=()=>/^\d{6,}$/.test($('ncase').value.trim());
+// Formato real de los números de caso: solo dígitos, 15 o más (TR, 6 dic 2026; antes 6). Los avisos dicen "incorrecto"
+// sin decir cuántos dígitos lleva, a pedido de TR: el analista copia el número del CRM, no lo arma.
+const caseOk=()=>/^\d{15,}$/.test($('ncase').value.trim());
 function show(id,focus){
   const c=C.find(x=>x.id===id);if(!c)return;cur=id;
   gated=!caseOk();
@@ -99,21 +124,25 @@ function show(id,focus){
   // El aviso es neutro mientras escribe: el rojo (aria-invalid) sale solo en blur o al intentar copiar.
   const head=`<p class="step">${tr('rstep')}</p><div class="route-h"><h2>${esc(F(c,'t'))}</h2></div>
 ${conf?`<p class="conf" data-c="${conf}"><b>${tr('c'+conf)}</b> ${tr('c'+conf+'h')}</p>`:''}
-<p class="what"><b>${tr('what')}</b> ${esc(F(c,'what'))}</p>
-<div class="ask"><b>${tr('ask')}</b> ${esc(F(c,'ask'))}</div>
-<div class="avoid tip"><b>${tr('avoid')}</b> ${esc(F(c,'avoid'))}</div>`;
+<p class="what"><b>${tr('what')}</b> ${lt(F(c,'what'))}</p>
+${c.cau?`<div class="cau"><b>${tr('cauH')}</b><ul>${F(c,'cau').map(([t,p])=>`<li>${lt(t)} <span class="cs">→ ${p.length?tr(p.length>1?'cauPs':'cauP')+' '+p.join(', '):tr('cauAlt')}</span></li>`).join('')}</ul></div>`:''}
+${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'why').map(([n,t,src])=>`<li><b>${n==='+'?tr('whyAlt'):tr('cauP')+' '+n}:</b> ${lt(t)}${src?` <span class="cs src">${tr('whySrc')}: ${src.map(k=>`<a href="${esc(L[k][1])}" target="_blank" rel="noopener">${esc(lab(k))}</a>`).join(' · ')}</span>`:''}</li>`).join('')}</ul></details>`:''}
+<div class="ask"><b>${tr('ask')}</b> ${lt(F(c,'ask'))}</div>
+<div class="avoid tip"><b>${tr('avoid')}</b> ${lt(F(c,'avoid'))}</div>`;
   if(gated){
-    const n=$('ncase').value.trim().length,g=tr(n?'gatebad':'gate').replace('{n}',n).replace('{t}',F(c,'t'));
+    const n=$('ncase').value.trim().length,g=tr(n?'gatebad':'gate').replace('{t}',F(c,'t'));
     $('route').innerHTML=head+`<div class="empty">${esc(g)}</div>`;$('rstat').textContent=g;
     document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id));
     renderNote();if(focus)$('ncase').focus();return;
   }
   $('ncase').removeAttribute('aria-invalid');
   const reply=fill(replyTpl(c)),rev=new Date((c.rev||REV)+'T12:00').toLocaleDateString(tr('loc'),{day:'numeric',month:'short',year:'numeric'});
-  $('route').innerHTML=head+`<div class="rbar"><div class="row" style="margin:0"><div class="tabs" role="tablist" aria-label="${tr('rl')}">${Object.keys(LN).map(l=>`<button type="button" role="tab" data-l="${l}" aria-selected="${l===lang}">${LN[l]}</button>`).join('')}</div>${RS[c.id]?`<div class="seg" role="group" aria-label="${tr('lenL')}">${['s','f'].map(v=>`<button type="button" data-len="${v}" aria-pressed="${len===v}">${tr(v==='s'?'lenS':'lenF')}</button>`).join('')}</div>`:''}</div><span class="row" style="margin:0"><span class="toast" id="t1" role="status"></span><button type="button" class="main" id="cp" title="${tr('kbd')}">${tr('cp')}</button></span></div>
+  $('route').innerHTML=head+`<div class="rbar"><div class="row" style="margin:0"><div class="tabs" role="tablist" aria-label="${tr('rl')}">${Object.keys(LN).map(l=>`<button type="button" role="tab" data-l="${l}" aria-selected="${l===lang}">${LN[l]}</button>`).join('')}</div>${RS[c.id]?`<div class="seg" role="group" aria-label="${tr('lenL')}">${['s','f'].map(v=>`<button type="button" data-len="${v}" aria-pressed="${len===v}">${tr(v==='s'?'lenS':'lenF')}</button>`).join('')}</div>`:''}</div><span class="row" style="margin:0"><span class="toast" id="t1" role="status"></span><button type="button" class="main" id="cp" title="${tr('kbd')}">${esc(tr('cpFor').replace('{n}',$('ncase').value.trim()))}</button></span></div>
 ${det?`<p class="det">${tr('det').replace('{l}',LN[det])}</p>`:''}
+<p class="src"><span class="tc tm">${esc(tr('offB'))}</span> ${esc(tr('replySrc'))}</p>
 <div class="reply" id="reply">${esc(reply)}</div>
-<div class="meta"><span class="hint" style="margin:0">${tr('kbd')} · ${tr('rev')} ${rev}</span>${flagBtn()}</div>
+<div class="meta"><span class="hint" style="margin:0">${tr('kbd')} · ${tr('rev')} ${rev}</span></div>
+${thumbs()}
 <details class="lk"><summary>${tr('links')} (${c.links.length})</summary><ul class="links">${c.links.map(k=>`<li><a href="${esc(L[k][1])}" target="_blank" rel="noopener">${esc(lab(k))}</a><button type="button" data-k="${k}" data-u="${esc(L[k][1])}">${tr('cl')}</button></li>`).join('')}</ul></details>
 ${comBlock(c.id)||codCom(c)}`;
   // Se anuncia solo el título: con aria-live en todo el panel el lector leía la ruta entera en cada tecla.
@@ -170,7 +199,7 @@ function copyNote(){
   // registrar y limpiar solo si la copia funcionó: si falla, la nota sigue en pantalla
   // La fila "nota" junta número de caso y cómo se respondió: es la que se cruza con la encuesta CSAT/DSAT.
   const caso=$('ncase').value.trim(),R=lastR&&lastR.tema===cur?lastR:{tema:cur};
-  copy(noteText(),m,tr('nok'),()=>{if(!logged.has(cur+'|'+caso))addLog(cur);track('nota',Object.assign({},R,{caso}));newCase('✓ '+tr('nok'))});
+  copy(noteText(),m,tr('nok'),()=>{if(!logged.has(cur+'|'+caso))addLog(cur);if(!evGet().some(e=>e.ev==='nota'&&e.tema===cur&&e.caso===caso))track('nota',Object.assign({},R,{caso}));newCase('✓ '+tr('nok'))});
 }
 function addLink(){
   const u=$('nlu').value.trim();let ok=false;
@@ -209,22 +238,23 @@ function applyUI(){
   $('uilang').textContent=tr('btn');$('newc').textContent=tr('newc');delete $('newc').dataset.sure;$('nav').setAttribute('aria-label',tr('nav'));themeLabel();
   $('roles').innerHTML=tr('roles').map(r=>`<option value="${esc(r)}">`).join('');
   const cb=$('clr');delete cb.dataset.sure;cb.textContent=tr('clr');
-  renderAssets();renderAll();suggest();renderLog();renderCodes();renderNote();
+  renderAssets();renderAll();suggest();renderLog();renderCodes();renderNote();renderPanel();
   if(cur)show(cur);else if(!$('route').querySelector('.empty'))$('route').innerHTML=`<div class="empty" data-i="empty1">${ui==='pt'?ST.empty1:ES.empty1}</div>`;
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-code],a[data-dlg]');if(a){e.preventDefault();openCodes(a.dataset.code);return}
   if(e.target.closest('a[href="#notesec"]'))$('notebox').open=true;
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button,a.lnk');if(!b)return;if(b.tagName==='A')e.preventDefault();
   if(b.id==='uilang'){ui=ui==='pt'?'es':'pt';if(!langMan)lang=det||ui;try{localStorage.setItem('waRuta.ui',ui)}catch(x){}applyUI();return}
   if(b.id==='theme'){const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('waRuta.theme',t)}catch(x){}themeLabel();return}
-  if(b.dataset.c){conf=null;pick=b.classList.contains('par')?'parecido':'manual';show(b.dataset.c,true);autoCur=false;if(innerWidth<860&&!gated)$('route').scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.c){conf=null;pick=b.classList.contains('par')?'parecido':'manual';show(b.dataset.c,true);autoCur=false;if((innerWidth<860||b.classList.contains('lnk'))&&!gated)$('route').scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.l){lang=b.dataset.l;langMan=true;show(cur);return}
   if(b.dataset.len){len=b.dataset.len;try{localStorage.setItem('waRuta.len',len)}catch(x){}show(cur);return}
   if(b.dataset.cd){openCodes(b.dataset.cd);return}
   if(b.dataset.codr){openCodeRoute(b.dataset.codr);return}
   if(b.dataset.flag!==undefined){flag(b);return}
-  if(b.dataset.fx!==undefined){const f=b.closest('.fform');f.outerHTML=flagBtn(!!f.closest('#sug'));return}
+  if(b.dataset.fx!==undefined){const f=b.closest('.fform'),s=!!f.closest('#sug');f.outerHTML=s?flagBtn(1):flagBtn(0,'👎 '+esc(tr('thDn')));return}
+  if(b.dataset.thup!==undefined){thumbUp(b);return}
   if(b.id==='mcopy'){const p=pending();if(!p.length){$('mmsg').textContent=tr('mnone');return}copy(rowsTsv(p),$('mmsg'),tr('mok').replace('{n}',p.length),()=>{markCopied();renderLog()});return}
   if(b.id==='mall'){copy(rowsTsv(evGet()),$('mmsg'),tr('mallok'));return}
   if(b.id==='mhead'){copy(MCOLS.join('\t'),$('mmsg'),tr('mheadok'));return}
@@ -271,7 +301,7 @@ document.addEventListener('submit',e=>{
   f.m.setAttribute('aria-invalid',!m);
   if(!m){f.querySelector('.toast').textContent=tr('fneed');f.m.focus();return}
   // Sin número válido el "no resuelto" no se cruza con el DSAT, y es el evento que más importa (auditoría 29 nov 2026).
-  if(!caseOk()){f.querySelector('.toast').textContent=tr('ncreq');$('ncase').setAttribute('aria-invalid',true);$('ncase').focus();return}
+  if(!caseOk()){f.querySelector('.toast').textContent=tr($('ncase').value.trim()?'ncbad':'ncreq');$('ncase').setAttribute('aria-invalid',true);$('ncase').focus();return}
   flagged.add(k);const a=getLog(FK);a.push({t:new Date().toISOString(),c:k});setLog(a,FK);
   track('no_resuelto',{tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m]});renderLog();
   f.outerHTML=`<p class="toast" role="status">${tr('flagok')}</p>`;
@@ -288,7 +318,7 @@ function openCodeRoute(n){
 // Lo que reporta la comunidad sobre el código: solo guía para el analista, sin enlaces (6 dic 2026).
 function codCom(c){
   const r=c.cod&&CODES.find(x=>x[0]===c.cod),tip=r&&CR(r)[4];if(!tip)return'';
-  return `<section class="com" aria-labelledby="comh"><h3 id="comh">${tr('codCom')}</h3><p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p><p>${esc(tip)}</p></section>`;
+  return `<section class="com" aria-labelledby="comh"><h3 id="comh"><span class="tc">${esc(tr('comB'))}</span> ${tr('codCom')}</h3><p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p><p>${esc(tip)}</p></section>`;
 }
 function openCodes(q){if(q){$('code').value=q;autoCode=true;renderCodes()}$('codesec').showModal()}
 function addLog(id){const a=getLog();a.push({t:new Date().toISOString(),c:id});setLog(a);renderLog()}
@@ -305,7 +335,7 @@ function renderCodes(){
   const list=CODES.map(r=>({r,d:CR(r)})).filter(x=>!q||x.r[0].includes(q)||norm(x.d.slice(1).join(' ')).includes(q));
   $('ccount').textContent=q?`${list.length} ${tr('of')} ${CODES.length} ${tr('codes')}`:`${CODES.length} ${tr('codes')}`;
   // Sin resultados se muestra el texto buscado como búsqueda, no en la columna de código (auditoría 25 nov 2026).
-  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${esc(d[3])}</td><td>${d[4]?esc(d[4]):''}</td><td><a href="${esc(L[r[5]][1])}" target="_blank" rel="noopener">${esc(lab(r[5]))}</a></td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} <a href="${L.err[1]}" target="_blank" rel="noopener">${tr('search')}</a></td></tr>`;
+  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${d[3]?`<span class="tc tm">${esc(tr('offB'))}</span> `:''}${esc(d[3])}</td><td>${d[4]?`<span class="tc">${esc(tr('comB'))}</span> `+esc(d[4]):''}</td><td><a href="${esc(L[r[5]][1])}" target="_blank" rel="noopener">${esc(lab(r[5]))}</a></td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} <a href="${L.err[1]}" target="_blank" rel="noopener">${tr('search')}</a></td></tr>`;
 }
 let tm;$('msg').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(suggest,200)});
 // Si ya se copió una respuesta y el pegado reemplaza todo el mensaje, es el cliente siguiente: antes quedaban su
@@ -320,6 +350,9 @@ document.addEventListener('keydown',e=>{if(!((e.ctrlKey||e.metaKey)&&e.key==='En
   if($('cp')){e.preventDefault();$('cp').click()}else if(cur&&gated){e.preventDefault();$('ncase').setAttribute('aria-invalid',true);$('ncase').focus()}});
 $('code').addEventListener('input',()=>{autoCode=false;renderCodes()});
 applyUI();
+// Cabecera fija (6 dic 2026): la barra de casos se pega debajo de ella; en celular la cabecera no es fija y --hh vale 0.
+// --cbh: alto de la barra de casos. Sin él, «Nota interna» y los demás saltos quedaban tapados por las barras fijas.
+{const hd=document.querySelector('header'),cb=$('cbar'),st=document.documentElement.style,hh=()=>{st.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');st.setProperty('--cbh',cb.offsetHeight+'px')};if(window.ResizeObserver){const o=new ResizeObserver(hh);o.observe(hd);o.observe(cb)}addEventListener('resize',hh);hh()}
 // Una apertura por sesión del navegador: recargar la página no la cuenta otra vez.
 try{if(!sessionStorage.getItem('waRuta.open')){sessionStorage.setItem('waRuta.open','1');track('abrir',{idioma:ui})}}catch(e){track('abrir',{idioma:ui})}
 // Al escribir el número de caso, la respuesta que estaba en espera aparece sola.

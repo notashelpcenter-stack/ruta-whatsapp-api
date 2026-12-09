@@ -30,7 +30,6 @@ mve:['Requisitos de Meta Verified para empresas','https://www.facebook.com/busin
 faq:['Centro de ayuda de WhatsApp (app)','https://faq.whatsapp.com/'],
 pay:['Agregar un método de pago (Centro de ayuda)','https://www.facebook.com/business/help/488291839463771'],
 bill:['Facturación y pagos de Meta Business Suite','https://business.facebook.com/billing_hub/'],
-billh:['Cómo funciona la facturación de WhatsApp (Centro de ayuda)','https://www.facebook.com/business/help/2225184664363779?id=2129163877102343'],
 ds:['Soporte directo (botón "Hacer una pregunta")','https://business.facebook.com/direct-support/'],
 dsi:['Qué es el Soporte directo (Centro de ayuda)','https://www.facebook.com/business/help/182669425521252'],
 bcs:['Soporte para clientes de socios: facturación y cambio de socio',D+'solution-providers/support/business-customer-support/'],
@@ -53,6 +52,17 @@ ame:['Nuevo modelo de cuentas: compartir y mover números',D+'account-model-evol
 st:['Estado de la plataforma (caídas)','https://metastatus.com/whatsapp-business-api'],
 auth:['Plantillas de autenticación (códigos OTP)',D+'templates/authentication-templates/authentication-templates/'],
 ttl:['Tiempo de vida de los mensajes (TTL)',D+'templates/time-to-live/'],
-abp:['Buenas prácticas para autenticar usuarios por WhatsApp',D+'templates/authentication-templates/authentication-best-practices']
+abp:['Buenas prácticas para autenticar usuarios por WhatsApp',D+'templates/authentication-templates/authentication-best-practices'],
+pnReg:['Números que ya se usan en WhatsApp: hay que eliminarlos antes',D+'business-phone-numbers/phone-numbers#registering-business-phone-numbers'],
+pnTipo:['Tipos de número: cómo recibir el código (SMS o llamada)',D+'business-phone-numbers/phone-numbers#business-phone-number-types'],
+pnVer:['Verificar el número con un código (SMS o llamada)',D+'business-phone-numbers/phone-numbers#verify-phone-numbers'],
+regApi:['Registrar el número por API con el PIN',D+'business-phone-numbers/registration#register'],
+ameMig:['Modelo nuevo: los números ya no se migran entre proveedores',D+'account-model-evolution#phone-number-migration'],
+amePin:['Modelo nuevo: retiro del PIN de dos pasos',D+'account-model-evolution#2fa-pin'],
+errMig:['Errores de migración de teléfonos (tabla oficial)',D+'support/error-codes#phone-migration-errors'],
+coexReq:['Coexistencia: requisitos',D+'embedded-signup/onboarding-business-app-users#requirements'],
+migApp:['Usar un número que ya está en WhatsApp: eliminar la cuenta o conectar la app',D+'solution-providers/migrate-existing-whatsapp-number-to-a-business-account'],
+waDel:['Cómo eliminar tu cuenta (Ayuda de WhatsApp)','https://faq.whatsapp.com/2138577903196467/'],
+bhConn:['Conectar un número a la cuenta de WhatsApp Business (Centro de ayuda)','https://www.facebook.com/business/help/456220311516626']
 };
 const C=[];

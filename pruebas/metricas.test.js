@@ -31,3 +31,44 @@ const st={'waRuta.ev':JSON.stringify([{id:'viejo',t:d(8),x:1},{id:'pendViejo',t:
 const ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
 new Function('fetch','localStorage',src+';FORM.url=""')(()=>Promise.resolve(),ls);
 assert.deepStrictEqual(JSON.parse(st['waRuta.ev']).map(e=>e.id),['pend','reciente'],'se borran el enviado de 8 días y el pendiente de 31');}
+// Reintento de pendientes (6 dic 2026): un envío que falla por red queda pendiente y se reenvía; nunca dos a la vez.
+(async()=>{let fail=true,calls=0;const f=()=>{calls++;return fail?Promise.reject(new Error('red')):Promise.resolve()};
+const R=new Function('fetch',src+';return {track,pending,retryPending}')(f);
+R.track('respuesta',{tema:'otp',caso:'1234567'});await new Promise(r=>setTimeout(r,0));
+assert.strictEqual(R.pending().length,1,'el envío fallido queda pendiente');
+fail=false;calls=0;await Promise.all([R.retryPending(),R.retryPending()]);
+assert.strictEqual(calls,1,'el mismo id no se manda dos veces a la vez');
+assert.strictEqual(R.pending().length,0,'tras el reintento ya no está pendiente');
+console.log('metricas.test: reintento OK')})();
+// El envío nunca se publica desactivado ni con la versión de prueba del zip local (6 dic 2026).
+{const url=/FORM=\{url:'([^']*)'/.exec(src)[1],ver=/const VER='([^']*)'/.exec(src)[1];
+assert.match(url,/^https:\/\/docs\.google\.com\/forms\/.+\/formResponse$/,'FORM.url vacío o cambiado');
+assert.match(ver,/^\d{4}-\d\d-\d\d[a-z]$/,'VER debe ser AAAA-MM-DD + letra, no '+ver);
+const vs=[...new Set([...fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').matchAll(/\?v=(\w+)/g)].map(m=>m[1]))];
+assert.deepStrictEqual(vs,[ver.replace(/-/g,'')],'los ?v= de index.html deben ser todos iguales a VER');
+console.log('metricas.test: versión y formulario OK')}
+// id correlativo (6 dic 2026, pedido de TR): "analista-sesión-n". Debe ser único aunque haya dos pestañas abiertas
+// en el mismo navegador (mismo analista) y n debe ir 1,2,3… en cada carga para que la hoja vea las filas que faltan.
+{const store={},ls={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>{store[k]=String(v)}};
+const mk=()=>new Function('fetch','localStorage',src+';FORM.url="";return {track,evGet}')(()=>Promise.resolve(),ls);
+const t1=mk(),t2=mk();for(let i=0;i<3;i++){t1.track('abrir',{});t2.track('abrir',{})}
+const ids=t1.evGet().map(e=>e.id);
+assert.strictEqual(new Set(ids).size,6,'dos pestañas del mismo navegador no repiten id');
+const re=/^([0-9a-z]{8})-([0-9a-z]+)-(\d+)$/;assert.ok(ids.every(x=>re.test(x)),'formato analista-sesión-n: '+ids[0]);
+const aid=store['waRuta.aid'];assert.ok(ids.every(x=>x.startsWith(aid+'-')),'el id empieza con el analista');
+const bySes={};ids.forEach(x=>{const m=re.exec(x);(bySes[m[2]]=bySes[m[2]]||[]).push(+m[3])});
+assert.deepStrictEqual(Object.values(bySes),[[1,2,3],[1,2,3]],'n correlativo desde 1 en cada pestaña');
+console.log('metricas.test: id correlativo OK')}
+// Panel (6 dic 2026): lee el CSV publicado de la pestaña panel, con o sin comillas y separador de miles.
+{const P=new Function('fetch',src+';return {parsePanel}')(()=>Promise.resolve()).parsePanel;
+const d=P('clave,valor\r\nconsultas,"1,234"\r\nanalistas_hoy,10\r\nactualizado,2026-12-06 19:41\r\nutil:plantillas,2\r\n,\r\n');
+assert.deepStrictEqual(d,{consultas:1234,analistas_hoy:10,actualizado:'2026-12-06 19:41','util:plantillas':2},'panel CSV');
+console.log('metricas.test: panel OK')}
+{const run=loc=>{let calls=0;const B=new Function('fetch','location',src+';return {track,evGet}')(()=>{calls++;return Promise.resolve()},loc);B.track('respuesta',{tema:'otp',caso:'1234567'});return {calls,v:B.evGet().pop().v}};
+const ver=/const VER='([^']*)'/.exec(src)[1];
+const b=run({hostname:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/beta/'});
+assert.strictEqual(b.calls,1,'la beta envía al formulario');assert.strictEqual(b.v,ver+'-beta','las filas de la beta llevan la versión con -beta');
+const r=run({hostname:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/'});
+assert.strictEqual(r.calls,1,'el sitio principal envía');assert.strictEqual(r.v,ver,'el sitio principal lleva la versión sin sufijo');
+assert.strictEqual(run({hostname:'127.0.0.1',pathname:'/'}).calls,0,'en local no se envía');
+console.log('metricas.test: beta OK')}

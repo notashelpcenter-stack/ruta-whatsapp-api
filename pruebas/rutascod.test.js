@@ -29,8 +29,36 @@ for(const c of routes){
     const keys=[...t.matchAll(/\{([a-z]\w*)\}/g)].map(m=>m[1]);
     ok(keys.length>0&&keys.every(k=>D.L[k]),`${c.id}/${l} con enlace inexistente: ${keys.filter(k=>!D.L[k])}`);
     ok(!/undefined|null/.test(t),`${c.id}/${l} con undefined/null`);
+    ok(!/(Guía oficial|Guia oficial|Official guide):\n[^{]/.test(t),`${c.id}/${l} con «Guía oficial:» sin enlace`);
   }
 }
+const cau=routes.filter(c=>c.cau);
+ok(cau.length>=6,`solo ${cau.length} códigos con causas posibles`);
+for(const c of cau){
+  const pasos=(c.r.es.match(/\n\d+\. /g)||[]).length,pt=D.CPT[c.id].cau;
+  ok(c.cau.length>=2&&pt&&pt.length===c.cau.length,`${c.id}: causas incompletas o sin PT`);
+  for(const [i,[t,p]] of c.cau.entries()){
+    ok(t.length>5&&pt[i][0].length>5&&pt[i][0]!==t,`${c.id}: causa ${i+1} vacía o sin traducir`);
+    ok((p.length>0||c.alt)&&p.every(x=>x>=1&&x<=pasos)&&JSON.stringify(pt[i][1])===JSON.stringify(p),`${c.id}: causa ${i+1} apunta a un paso inexistente`);
+  }
+}
+const r91=routes.find(c=>c.cod==='2388091');
+ok(['3','4','8'].every(i=>JSON.stringify(D.CRT['2388091'][i])===JSON.stringify(D.CRT['2388093'][i])),'2388091 y 2388093 comparten la fila oficial: deben tener la misma ruta');
+ok(!D.CODES.some(r=>/\(Igual para/.test(r[2]))&&!routes.some(c=>/\(Igual para/.test(c.r.es+c.r.pt+c.what+D.CPT[c.id].what)),'la nota interna «(Igual para…)» no debe verse');
+ok(r91.why&&r91.why.length===5&&r91.alt,'2388091 debe traer el porqué de sus 4 pasos y de la alternativa');
+for(const c of routes.filter(c=>c.why)){
+  ok(D.CPT[c.id].why&&D.CPT[c.id].why.length===c.why.length,`${c.id}: porqué sin PT`);
+  for(const [,t,src] of c.why){
+    ok(!c.r.es.includes(t),`${c.id}: el porqué es para el analista, no va en la respuesta`);
+    ok(src&&src.length&&src.every(k=>D.L[k]),`${c.id}: porqué sin fuente o con enlace inexistente`);
+  }
+  const temas=(txt,tit)=>[...txt.matchAll(/«([^»]{15,})»/g)].map(m=>m[1]).filter(t=>!D.C.some(x=>!x.hide&&tit(x)===t));
+  for(const [i,[,t]] of c.why.entries()){
+    ok(!temas(t,x=>x.t).length,`${c.id}: el porqué nombra un tema que no existe: ${temas(t,x=>x.t)}`);
+    ok(!temas(D.CPT[c.id].why[i][1],x=>(D.CPT[x.id]||{}).t).length,`${c.id}: el porqué PT nombra un tema que no existe: ${temas(D.CPT[c.id].why[i][1],x=>(D.CPT[x.id]||{}).t)}`);
+  }
+}
+ok(/\n   a\) .*\{waDel\}/.test(D.CS.regApp[0])&&!/respalde/.test(r91.r.es),'2388091: eliminar la cuenta borra la copia; se exporta, no se respalda');
 // El significado de 130403 se corrigió según la tabla oficial: la empresa bloqueó al usuario, no al revés.
 ok(/empresa bloque/i.test(routes.find(c=>c.cod==='130403').r.es),'130403 debe decir que la empresa bloqueó al usuario');
 
