@@ -59,6 +59,11 @@ for(const c of routes.filter(c=>c.why)){
   }
 }
 ok(/\n   a\) .*\{waDel\}/.test(D.CS.regApp[0])&&!/respalde/.test(r91.r.es),'2388091: eliminar la cuenta borra la copia; se exporta, no se respalda');
+const r67=routes.find(c=>c.cod==='3441067');
+ok(r67&&r67.why&&r67.why.length===4&&r67.alt&&r67.cau.length===3,'3441067 debe traer 3 pasos, la alternativa, sus porqués y 3 causas');
+ok(r67&&/\n   a\) .*\{bmPeople\}/.test(D.CS.esAsk[0])&&/\n   b\) .*\{pnDel\}/.test(D.CS.esAsk[0])&&/30 d/.test(D.CS.esAsk[1]),'3441067: opciones a) acceso y b) eliminar, con el límite de 30 días');
+ok(/#phone-setup-errors$/.test((D.L.eseTel||[])[1])&&/#deleting-business-phone-numbers-via-whatsapp-manager$/.test((D.L.pnDel||[])[1]),'3441067: fuentes con ancla de la sección exacta');
+ok(r67&&/Cadastro incorporado/.test(r67.r.pt)&&/Embedded Signup/.test(r67.r.en),'3441067: nombre oficial del alta en cada idioma');
 // El significado de 130403 se corrigió según la tabla oficial: la empresa bloqueó al usuario, no al revés.
 ok(/empresa bloque/i.test(routes.find(c=>c.cod==='130403').r.es),'130403 debe decir que la empresa bloqueó al usuario');
 

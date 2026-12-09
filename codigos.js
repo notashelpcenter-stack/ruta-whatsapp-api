@@ -84,5 +84,6 @@ const CODES=[
 ['134100','API de marketing','Esa API solo acepta plantillas de marketing (se envió una de utilidad o autenticación).','Usar solo plantillas de marketing.','','err'],
 ['134101','API de marketing','La plantilla todavía se está sincronizando (puede tardar hasta 10 minutos).','Esperar 10 minutos y reintentar.','','err'],
 ['134102','API de marketing','La plantilla no está disponible: falló la sincronización o la cuenta no es elegible.','Revisar elegibilidad; contactar a soporte si el estado es ONBOARDED.','','err'],
-['1752041','API de marketing','Solicitud de incorporación duplicada: un socio ya invitó al cliente.','Nada que hacer; se incorpora solo.','','err']
+['1752041','API de marketing','Solicitud de incorporación duplicada: un socio ya invitó al cliente.','Nada que hacer; se incorpora solo.','','err'],
+['3441067','Registro insertado (Embedded Signup)','El número ya está en una cuenta de WhatsApp Business de un portfolio comercial que no administra quien hace el alta.','Pedir a un administrador de ese portfolio acceso de administrador o que elimine el número, o usar otro número.','Aparece al conectar el número en el alta de un proveedor. Solo un administrador de ese portfolio puede eliminar el número.','ese']
 ];

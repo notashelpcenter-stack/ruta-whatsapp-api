@@ -63,6 +63,11 @@ errMig:['Errores de migración de teléfonos (tabla oficial)',D+'support/error-c
 coexReq:['Coexistencia: requisitos',D+'embedded-signup/onboarding-business-app-users#requirements'],
 migApp:['Usar un número que ya está en WhatsApp: eliminar la cuenta o conectar la app',D+'solution-providers/migrate-existing-whatsapp-number-to-a-business-account'],
 waDel:['Cómo eliminar tu cuenta (Ayuda de WhatsApp)','https://faq.whatsapp.com/2138577903196467/'],
-bhConn:['Conectar un número a la cuenta de WhatsApp Business (Centro de ayuda)','https://www.facebook.com/business/help/456220311516626']
+bhConn:['Conectar un número a la cuenta de WhatsApp Business (Centro de ayuda)','https://www.facebook.com/business/help/456220311516626'],
+eseTel:['Errores del registro insertado: el número está en otro portfolio (3441067)',D+'embedded-signup/errors#phone-setup-errors'],
+eseCoex:['Errores del registro insertado: número que todavía se está desconectando (3441093)',D+'embedded-signup/errors#whatsapp-business-app-user-onboarding'],
+pnDel:['Eliminar un número desde el Administrador de WhatsApp',D+'business-phone-numbers/phone-numbers#deleting-business-phone-numbers-via-whatsapp-manager'],
+bmPeople:['Agregar personas a un portfolio comercial (Centro de ayuda)','https://www.facebook.com/business/help/2169003770027706'],
+bmClaim:['Pedir a Meta el control total de un portfolio comercial (Centro de ayuda)','https://www.facebook.com/business/help/474856681929983']
 };
 const C=[];
