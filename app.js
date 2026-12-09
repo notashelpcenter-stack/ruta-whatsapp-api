@@ -16,7 +16,7 @@ const ES={},ESP={};
 document.querySelectorAll('[data-i]').forEach(el=>ES[el.dataset.i]=el.innerHTML);
 document.querySelectorAll('[data-p]').forEach(el=>ESP[el.dataset.p]=el.placeholder);
 function fill(txt){return txt.replace(/\{(\w+)\}/g,(m,k)=>L[k]?L[k][1]:m)}
-const lt=s=>esc(s).replace(/«([^»]+)»/g,(m,t)=>{const d=C.find(x=>!x.hide&&esc(F(x,'t'))===t);return d?`«<button type="button" class="lnk" data-c="${d.id}">${t}</button>»`:m});
+const lt=s=>esc(s).replace(/«([^»]+)»/g,(m,t)=>{const d=C.find(x=>!x.hide&&esc(F(x,'t'))===t);return d?`«<a href="#route" class="lnk" data-c="${d.id}">${t}</a>»`:m});
 // copying: copiados en curso; casos.js no deja cambiar de pestaña mientras el callback no haya terminado (6 dic 2026).
 let copying=0;
 function copy(text,el,ok,then){
@@ -244,7 +244,7 @@ function applyUI(){
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-code],a[data-dlg]');if(a){e.preventDefault();openCodes(a.dataset.code);return}
   if(e.target.closest('a[href="#notesec"]'))$('notebox').open=true;
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button,a.lnk');if(!b)return;if(b.tagName==='A')e.preventDefault();
   if(b.id==='uilang'){ui=ui==='pt'?'es':'pt';if(!langMan)lang=det||ui;try{localStorage.setItem('waRuta.ui',ui)}catch(x){}applyUI();return}
   if(b.id==='theme'){const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('waRuta.theme',t)}catch(x){}themeLabel();return}
   if(b.dataset.c){conf=null;pick=b.classList.contains('par')?'parecido':'manual';show(b.dataset.c,true);autoCur=false;if((innerWidth<860||b.classList.contains('lnk'))&&!gated)$('route').scrollIntoView({behavior:'smooth',block:'start'});return}
