@@ -40,5 +40,6 @@ const CODESPT={
 '33':['O número da empresa não existe mais.','Verificar o número.',''],
 '100':['Parâmetros não suportados ou mal escritos (ID, formato ou tamanho incorretos). Na API de mensagens de marketing também significa que foi enviado algo que não é modelo.','Revisar a referência do endpoint, os IDs e os formatos.','Confusão frequente: usar o ID da conta do WhatsApp onde vai o ID do número de telefone, ou o contrário.'],
 '130403':['O destinatário bloqueou a empresa.','Não tentar de novo: o usuário precisa desbloquear.',''],
-'130472':['A mensagem ficou de fora por um experimento da Meta.','Nada a fazer.','']
+'130472':['A mensagem ficou de fora por um experimento da Meta.','Nada a fazer.',''],
+'3441067':['O número já está em uma conta do WhatsApp Business em um portfólio empresarial que quem faz o cadastro não gerencia.','Pedir a um administrador desse portfólio acesso de administrador ou a exclusão do número, ou usar outro número.','Aparece ao conectar o número no cadastro de um provedor. Só um administrador desse portfólio pode excluir o número.']
 };
