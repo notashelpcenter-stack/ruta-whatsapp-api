@@ -78,7 +78,7 @@ function palSearch(q){
   for(const {c,t} of titles)if(t===nq)add(c);
   if(terms.length>=2&&terms.length<=6){
     for(const {c,t} of titles){
-      const tokens=t.split(' ');
+      const tokens=words(c.t+' '+(CPT[c.id]?.t||'')).split(' ');
       if(terms.every(w=>tokens.some(v=>parece(w,v))))add(c);
     }
   }

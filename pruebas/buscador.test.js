@@ -17,7 +17,7 @@ for(const ui of ['es','pt']){
  const fallos=retos.filter(([q,t])=>t?t.split(',').some(n=>!codes(q).includes(n)):codes(q).length>0).map(([q])=>q);
  assert.deepStrictEqual(fallos,[],ui+': retos de números que fallan');
  assert.deepStrictEqual(ruido,[],ui+': consultas negativas con resultados');
- assert.ok(top1>=31&&top3>=37,ui+': top-1 '+top1+'/'+pos.length+', top-3 '+top3+'/'+pos.length);
+ assert.ok(top1>=32&&top3>=37,ui+': top-1 '+top1+'/'+pos.length+', top-3 '+top3+'/'+pos.length);
  for(const [id] of CODES)assert.strictEqual(palSearch(id)[0]?.r?.[0],id,ui+': código '+id);
  for(const c of C.filter(x=>!x.hide))assert.strictEqual(palSearch(F(c,'t'))[0]?.c?.id,c.id,ui+': título '+c.id);
  console.log('buscador '+ui+': top-1 '+top1+'/'+pos.length+', top-3 '+top3+'/'+pos.length+', '+neg.length+' negativos sin resultados, '+retos.length+' retos de números');
