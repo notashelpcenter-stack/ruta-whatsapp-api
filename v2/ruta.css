@@ -73,3 +73,39 @@ main>.band{padding-block:28px}.tool{gap:20px}.panel,.hero{border-radius:16px;box
 #rtog{min-height:36px;font-size:14px}
 @media(max-width:600px){#reply details.r-step{padding-left:36px}#reply .r-step>summary>b{width:27px;height:27px}#reply details.r-step:not(:last-child)::before{left:13px}#reply .r-opt{padding:12px}#reply .r-src{padding:0 14px}}
 
+.com.analyst-tip{padding:18px;border:1px solid var(--line);border-radius:15px;background:var(--card)}
+.analyst-tip #comh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:16px;margin:0 0 12px;color:var(--ink)}
+.analyst-tip #comh .tc{font-size:12px;color:light-dark(#914500,#ffc176);border-color:currentColor}
+.analyst-tip .analyst-action{margin:0;padding:15px 18px;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink);background:light-dark(#e1f6f3,#123635);border-left:4px solid light-dark(#008477,#52d9c2);border-radius:4px 12px 12px 4px;overflow-wrap:anywhere}
+.analyst-tip .comw{background:transparent;padding:0;margin:14px 0 0;font-size:14px;line-height:1.5;color:var(--mute);font-weight:400}
+.analyst-tip .comw b{display:block;color:light-dark(#914500,#ffc176);margin-bottom:4px}
+
+.com.faq,.faq-jump{--teal:light-dark(#006c67,#67e4d0);--rim:light-dark(#83cfc5,#317a78)}
+.com.faq{scroll-margin-top:140px;margin-top:24px;border:1px solid var(--rim);border-radius:16px;padding:0 18px 18px;background:light-dark(#edf9f7,#102529)}
+.faq #comh{display:flex;align-items:center;gap:12px;padding:15px 18px;border-radius:15px 15px 0 0;margin:0 -18px 12px;color:white;font-size:20px;line-height:1.3;background:linear-gradient(108deg,#064b53,#007368)}
+.faq #comh svg,.faq-jump svg{flex:none}
+.faq #comh svg{box-sizing:content-box;padding:7px;background:#ffffff20;border-radius:10px}
+button.faq-jump{display:flex;align-items:center;gap:9px;padding:8px 13px;margin:14px 0;border:1px solid var(--rim);color:var(--teal);background:light-dark(#e7f8f5,#112f32);border-radius:11px;font-size:15px;font-weight:700}
+.faq-jump svg{width:19px;height:19px}
+.faq-jump span{font-size:19px;line-height:1}
+button.faq-jump:hover,.com.faq summary:hover{background:light-dark(#d3f4ee,#1c3b40)}
+.com.faq:focus-visible,button.faq-jump:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.faq .usage{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;font-size:14px;color:var(--mute);margin-bottom:14px}
+.faq .usage strong{color:light-dark(#914500,#ffd39a)}
+.faq .usage button{font-size:14px;color:var(--link);background:none;border:none;text-decoration:underline;text-underline-offset:3px;min-height:28px;padding:0}
+.faq .comw{font-size:14px;line-height:1.55;margin:0 0 16px}
+.com.faq details{background:var(--card);margin:10px 0 0;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden}
+.com.faq summary{display:flex;align-items:center;gap:12px;justify-content:space-between;list-style:none;font-size:16px;line-height:1.45;padding:14px 16px;font-weight:700}
+.com.faq summary:after{color:var(--teal)}
+.com.faq summary:after{content:'';width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px}
+.com.faq details[open] summary{background:light-dark(#e1f6f3,#123635);color:light-dark(#005852,#bbfff1)}
+.com.faq details[open] summary:after{transform:rotate(225deg)}
+.com.faq summary:focus-visible{outline:3px solid var(--link);outline-offset:-4px}
+.com.faq ol{margin:0;padding:2px 16px;list-style:none;counter-reset:step}
+.com.faq ol li{position:relative;counter-increment:step;padding:14px 0 14px 42px;margin:0;line-height:1.55;overflow-wrap:anywhere}
+.com.faq ol li+li{border-top:1px solid var(--line)}
+.com.faq ol li:before{content:counter(step);position:absolute;left:0;top:13px;display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:light-dark(#eee9ff,#393057);color:light-dark(#5030a6,#d8cbff);font-weight:700;font-size:15px}
+.com.faq .tc,.com.faq .tm{line-height:1.6;font-size:12px;margin-right:6px;border:0;padding:1px 7px}
+.com.faq .tc{background:light-dark(#fff0d9,#402e1d);color:light-dark(#874000,#ffc47a)}
+.com.faq .tm{background:light-dark(#e3eeff,#203652);color:light-dark(#154e9b,#a9d2ff)}
+.com.faq .hint,.com.faq .links{margin:8px 16px 14px}

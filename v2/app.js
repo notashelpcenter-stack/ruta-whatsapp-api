@@ -99,11 +99,34 @@ function newCase(done){
 // para que no se confunda con la respuesta de Meta (pedido de TR, 25 nov 2026).
 // Desde el 6 dic 2026 la parte de comunidad es solo guía: sus enlaces no tienen botón de copiar y no se le pasan al cliente.
 // Los de Meta sí se copian y entran a la nota marcados [Meta], porque QA revisa qué enlaces se dieron.
+document.addEventListener('click',e=>{
+  const control=e.target.closest('.faq [aria-controls="comRules"]');
+  if(!control)return;
+  const rules=$('comRules');
+  rules.hidden=!rules.hidden;
+  control.setAttribute('aria-expanded',String(!rules.hidden));
+});
+const faqIcon='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-5 3v-3a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3z"/><path d="m6 10 1.5 1.5L10 8.5M13 10h4M7 15h10"/></svg>';
+function faqShortcut(id){
+  const count=COM[id]?.length;
+  if(!count)return '';
+  return `<button type="button" class="faq-jump" aria-controls="frequentCases">${faqIcon}${ui==='pt'?'Ver casos frequentes':'Ver casos frecuentes'} (${count})<span aria-hidden="true">↓</span></button>`;
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.faq-jump'))return;
+  const section=$('frequentCases');
+  if(!section)return;
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start',behavior:'instant'});
+});
 function comBlock(id){
   const cm=COM[id];if(!cm)return'';
-  return `<section class="com" aria-labelledby="comh"><h3 id="comh"><span class="tc">${esc(tr('comB'))}</span> ${tr('comH')}</h3>
-<p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p>
-${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol>${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
+  const internal=ui==='pt'?'Comunidade (não oficial) · Apenas para orientação interna. Não compartilhe os links.':'Comunidad (no oficial) · Solo para orientación interna. No compartas sus enlaces.';
+  const rules=ui==='pt'?'Orientações de uso':'Pautas de uso';
+  return `<section id="frequentCases" tabindex="-1" class="com faq" aria-labelledby="comh"><h3 id="comh">${faqIcon}<span>${tr('comH')}</span></h3>
+<div class="usage"><strong>${internal}</strong><button type="button" aria-controls="comRules" aria-expanded="false">${rules}</button></div>
+<p class="comw" id="comRules" hidden><b>${tr('comW1')}</b> ${tr('comW2')}</p>
+${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol role="list">${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
 <p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(x.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
 <ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> ${referenceLink(u,t)}${o&&guideHost(u)?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
 }
@@ -140,7 +163,7 @@ ${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'
   const reply=replyRaw=fill(replyTpl(c)),rev=new Date((c.rev||REV)+'T12:00').toLocaleDateString(tr('loc'),{day:'numeric',month:'short',year:'numeric'});
   $('route').innerHTML=head+`<div class="rbar"><div class="row" style="margin:0"><div class="tabs" role="tablist" aria-label="${tr('rl')}">${Object.keys(LN).map(l=>`<button type="button" role="tab" data-l="${l}" aria-selected="${l===lang}">${LN[l]}</button>`).join('')}</div>${RS[c.id]?`<div class="seg" role="group" aria-label="${tr('lenL')}">${['s','f'].map(v=>`<button type="button" data-len="${v}" aria-pressed="${len===v}">${tr(v==='s'?'lenS':'lenF')}</button>`).join('')}</div>`:''}</div><span class="row" style="margin:0"><span class="toast" id="t1" role="status"></span><button type="button" class="main" id="cp" title="${tr('kbd')}">${esc(tr('cpFor').replace('{n}',$('ncase').value.trim()))}</button></span></div>
 ${det?`<p class="det">${tr('det').replace('{l}',LN[det])}</p>`:''}
-<p class="src"><span class="tc tm">${esc(tr('offB'))}</span> ${esc(tr('replySrc'))}</p>
+${faqShortcut(c.id)}<p class="src"><span class="tc tm">${esc(tr('offB'))}</span> ${esc(tr('replySrc'))}</p>
 ${thumbs()}${/\n\s*\d{1,2}[.)]\s/.test(reply)?`<button type="button" id="rtog" aria-controls="reply">${ui==='pt'?'Só etapas':'Solo los pasos'}</button>`:''}<div class="reply" id="reply">${lectura(reply,u=>{const k=Object.keys(L).find(k=>L[k][1]===u);return k?lab(k):''})}</div>
 <div class="meta"><span class="hint" style="margin:0">${tr('kbd')} · ${tr('rev')} ${rev}</span></div>
 
@@ -327,7 +350,11 @@ function openCodeRoute(n){
 // Lo que reporta la comunidad sobre el código: solo guía para el analista, sin enlaces (6 dic 2026).
 function codCom(c){
   const r=c.cod&&CODES.find(x=>x[0]===c.cod),tip=r&&CR(r)[4];if(!tip)return'';
-  return `<section class="com" aria-labelledby="comh"><h3 id="comh"><span class="tc">${esc(tr('comB'))}</span> ${tr('codCom')}</h3><p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p><p>${esc(tip)}</p></section>`;
+  const heading=ui==='pt'?'Sugestão para o analista':'Sugerencia para el analista';
+  return `<section class="com analyst-tip" aria-labelledby="comh">
+<h3 id="comh">${heading}<span class="tc">${esc(tr('comB'))}</span></h3>
+<p class="analyst-action">${esc(tip)}</p>
+<p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p></section>`;
 }
 function openCodes(q){if(q){$('code').value=q;autoCode=true;renderCodes()}$('codesec').showModal()}
 function addLog(id){const a=getLog();a.push({t:new Date().toISOString(),c:id});setLog(a);renderLog()}
