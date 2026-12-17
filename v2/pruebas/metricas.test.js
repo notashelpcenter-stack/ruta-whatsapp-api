@@ -91,3 +91,17 @@ console.log('metricas.test: beta OK')}
   assert.strictEqual(sent.length,6);
   console.log('Auditoria de casos OK');
 }
+{const st={},ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
+const V=new Function('fetch','localStorage','location',src+';FORM.url="";return {track,pending,VEV}')(()=>Promise.resolve(),ls,{search:'',pathname:'/ruta-whatsapp-api/v2/',protocol:'https:',host:'notashelpcenter-stack.github.io'});
+V.track('respuesta',{tema:'otp',caso:'012345678901234567'});
+assert.strictEqual(V.pending().length,1);assert.ok(!st['waRuta.codex.ev'],'v2 no deja eventos en la cola compartida');
+assert.ok(V.VEV.endsWith('-v2'),'v2 se distingue en la columna versión');}
+{const ev=[];for(let i=0;i<3000;i++)ev.push({id:'e'+i,t:new Date().toISOString(),x:i%2});
+const st={'waRuta.codex.ev':JSON.stringify(ev)},ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
+const C=new Function('fetch','localStorage',src+';FORM.url="";return {track,pending}')(()=>Promise.resolve(),ls);
+for(let i=0;i<10;i++)C.track('nota',{caso:'123456789012345'});
+assert.strictEqual(C.pending().length,1510,'el tope descarta primero los enviados');}
+{const ev=[];for(let i=0;i<120;i++)ev.push({id:'p'+i,t:new Date().toISOString(),x:0});
+const st={'waRuta.codex.ev':JSON.stringify(ev)},ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};let calls=0;
+const R=new Function('fetch','localStorage','location','navigator',src+';return {retryPending,pending}')(()=>{calls++;return Promise.resolve()},ls,{search:'',pathname:'/ruta-whatsapp-api/',protocol:'https:',host:'notashelpcenter-stack.github.io'},{onLine:true});
+R.retryPending().then(()=>{assert.strictEqual(calls,120,'el reintento sigue por tandas hasta vaciar');assert.strictEqual(R.pending().length,0);console.log('metricas.test v2: OK')});}
