@@ -28,3 +28,14 @@ main>.band{padding-block:28px}.tool{gap:20px}.panel,.hero{border-radius:16px;box
 
 #pall .pk.pc{color:var(--ink);border-color:currentColor}@media(min-width:861px){.tool:has(#route .empty[data-i]) #allbox{display:none}}
 
+#codesec .codr{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  min-height:36px;padding:6px 12px;margin:6px 0;border:1px solid transparent;
+  border-radius:9px;font-size:13px;font-weight:700;line-height:1.3;
+  background:light-dark(#5936c6,#c1afff);color:light-dark(#fff,#21143f)
+}
+#codesec .codr::after{content:"";width:6px;height:6px;flex:none;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#codesec .codr:hover{background:light-dark(#43259f,#d5c9ff)}
+#codesec .codr:focus-visible{outline:3px solid light-dark(#372080,#e3dbff);outline-offset:3px}
+#codesec .codr:active{background:light-dark(#341b84,#ad96ff)}
+
