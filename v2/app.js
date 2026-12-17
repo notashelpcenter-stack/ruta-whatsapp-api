@@ -128,7 +128,7 @@ function comBlock(id){
 <p class="comw" id="comRules" hidden><b>${tr('comW1')}</b> ${tr('comW2')}</p>
 ${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol role="list">${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
 <p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(x.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
-<ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> ${referenceLink(u,t)}${o&&guideHost(u)?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
+<ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> ${o?referenceLink(u,t):communityLink(u,t)}${o&&guideHost(u)?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
 }
 // Plantilla de la respuesta visible: la corta si el tema la tiene y el analista la eligió; si no, la completa.
 let replyRaw='';
