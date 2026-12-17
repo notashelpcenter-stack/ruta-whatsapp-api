@@ -1,14 +1,15 @@
 const areas=[{id:'wa',name:'WhatsApp API',groups:[
- ['Mensajes y plantillas','Mensagens e modelos','plantillas limites errores otp','M4 4h16v12H9l-5 4zM8 8h8M8 12h5'],
- ['Cuenta y acceso','Conta e acesso','restringida revision verificacion insignia','M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6'],
- ['Números y registro','Números e cadastro','numero codnum nombre propiedad portafolio','M7 2h10v20H7zM11 18h2'],
- ['Pagos y facturación','Pagamentos e cobrança','facturacion precios lineacredito','M3 5h18v14H3zM3 10h18M7 15h3'],
- ['Configuración de la API','Configuração da API','empezar tecnico proveedor','M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16'],
- ['WhatsApp Business','WhatsApp Business','noapi','M4 10v11h16V10M2 10l3-7h14l3 7q-3 4-5 0-3 4-5 0-3 4-5 0-2 4-5 0M9 21v-6h6v6']
+ ['Mensajes y plantillas','Mensagens e modelos','plantillas limites errores otp','M4 4h16v12H9l-5 4zM8 8h8M8 12h5','Mensajes','Mensagens','#6842d0,#bda7ff'],
+ ['Códigos de error','Códigos de erro','','M3 5h18v14H3zM7 10l3 2-3 2M13 9v3M13 15v.01','Códigos de error','Códigos de erro','#b5361f,#ff9a85'],
+ ['Cuenta y acceso','Conta e acesso','restringida revision verificacion insignia','M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM8 11l3 3 5-6','Cuenta y acceso','Conta e acesso','#00756a,#48ddc5'],
+ ['Números y registro','Números e cadastro','numero codnum nombre propiedad portafolio','M7 2h10v20H7zM11 18h2','Números','Números','#1862bb,#87bdff'],
+ ['Pagos y facturación','Pagamentos e cobrança','facturacion precios lineacredito','M3 5h18v14H3zM3 10h18M7 15h3','Pagos','Pagamentos','#94500a,#ffc571'],
+ ['Configuración de la API','Configuração da API','empezar tecnico proveedor','M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16','API','API','#bb3468,#ff94bc'],
+ ['WhatsApp Business','WhatsApp Business','noapi','M4 10v11h16V10M2 10l3-7h14l3 7q-3 4-5 0-3 4-5 0-3 4-5 0-2 4-5 0M9 21v-6h6v6','WhatsApp Business','WhatsApp Business','#317146,#85e0ab']
 ]}];
 const txt=(es,pt)=>ui==='pt'?pt:es;
 const glyph=(d)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-let groupIndex=-1,areaIndex=0;
+let areaIndex=0,tab=Number(sessionStorage.getItem('rutaTab'))||0;
 const areaFor=id=>areas.find(a=>a.groups.some(g=>g[2].split(' ').includes(id)))||areas[0];
 function areaControl(){
  const heading=document.querySelector('.htxt h1');
@@ -20,18 +21,30 @@ function areaControl(){
  picker.setAttribute('aria-label','Área');
  areas.forEach((a,i)=>picker.add(new Option(a.name,i)));
  picker.onchange=()=>{
-   areaIndex=Number(picker.value);groupIndex=-1;
+   areaIndex=Number(picker.value);tab=0;
    library();$('library').scrollIntoView()
  };
  heading.after(picker)
 }
 function library(){
- const area=areas[areaIndex],g=area.groups[groupIndex];
- $('library').innerHTML=`<div class="hero"><div class="eyebrow">${txt('CENTRO DE SOPORTE','CENTRAL DE SUPORTE')}</div><h2>${txt('¿Qué necesitas resolver?','O que você precisa resolver?')}</h2>
- <button id="findGuide">${glyph('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')}${txt('Buscar tema o código de error','Buscar tema ou código de erro')} <kbd>Ctrl K</kbd></button></div>
- <div class="shelf"><h2>${g?esc(g[ui==='pt'?1:0]):txt('Explorar por tema','Explorar por tema')}</h2><button id="browse">${g?txt('← Volver','← Voltar'):txt('Ver todas las guías','Ver todos os guias')} ${g?'':'→'}</button></div>
- <div class="topics">${g?g[2].split(' ').map(id=>`<button data-c="${id}">${esc(F(C.find(c=>c.id===id),'t'))}<i>›</i></button>`).join(''):area.groups.map(([es,pt,ids,d],i)=>`<button data-group="${i}"><span>${glyph(d)}</span><b>${txt(es,pt)}<small>${ids.split(' ').length} ${ids.includes(' ')?txt('guías','guias'):txt('guía','guia')}</small></b><i>›</i></button>`).join('')}</div>`;
+ const gs=areas[areaIndex].groups;if(!gs[tab])tab=0;
+ const g=gs[tab];
+ $('library').innerHTML=`<div class="hero"><label for="heroq">${txt('Busca una guía o pega el código de error','Busque um guia ou cole o código de erro')}</label>
+ <div id="findGuide">${glyph('M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6')}<input id="heroq" autocomplete="off" placeholder="${txt('Ej.: plantilla, 131047','Ex.: modelo, 131047')}"> <kbd>Ctrl K</kbd></div></div>
+ <div class="topics"><div class="rail" role="tablist" aria-orientation="vertical" aria-label="${txt('Categorías','Categorias')}">${gs.map((x,i)=>`<button role="tab" id="tab${i}" aria-controls="pane" aria-selected="${i===tab}" tabindex="${i===tab?0:-1}" style="--tone:light-dark(${x[6]})">${glyph(x[3])}${txt(x[4],x[5])}</button>`).join('')}</div>
+ <div class="pane" id="pane" role="tabpanel" aria-labelledby="tab${tab}" style="--tone:light-dark(${g[6]})"><h3><span>${glyph(g[3])}</span>${txt(g[0],g[1])}</h3>${g[2]?g[2].split(' ').map(id=>`<button data-c="${id}">${esc(F(C.find(c=>c.id===id),'t'))}<i>›</i></button>`).join(''):`<p>${txt('Pega o escribe el código en el buscador de arriba: los códigos aparecen primero.','Cole ou digite o código na busca acima: os códigos aparecem primeiro.')}</p><button id="allCodes">${txt(`Ver los ${CODES.length} códigos`,`Ver os ${CODES.length} códigos`)}<i>›</i></button>`}</div></div>`;
 }
+const pickTab=i=>{tab=i;sessionStorage.setItem('rutaTab',i);library();$('tab'+i).focus()};
+$('library').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.role==='tab')pickTab(+b.id.slice(3));
+ if(b.id==='allCodes')openCodes();
+};
+$('library').onkeydown=e=>{
+ const b=e.target.closest('[role=tab]');if(!b)return;
+ const n=areas[areaIndex].groups.length,i=+b.id.slice(3),j={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:n-1}[e.key];
+ if(j===undefined)return;e.preventDefault();pickTab((j+n)%n);
+};
 function refreshShell(){
  areaControl();
  document.querySelector('[for=nlu]').textContent=txt('Otro enlace del catálogo','Outro link do catálogo');
@@ -50,15 +63,14 @@ function refreshShell(){
  $('h2n').textContent=txt('Nota interna','Nota interna');
  library();
 }
-$('library').onclick=e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.id==='findGuide')$('palb').click();
- if(b.id==='browse'&&groupIndex<0){$('allbox').open=true;$('allbox').scrollIntoView();return}
- if(b.id==='browse'||b.hasAttribute('data-group')){groupIndex=Number(b.dataset.group??-1);library();$('browse').focus({preventScroll:true})}
+$('library').oninput=e=>{
+ if(e.target.id!=='heroq'||e.isComposing)return;
+ const v=e.target.value;if(!v)return;e.target.value='';palOpen(v);
 };
+$('library').addEventListener('compositionend',e=>{if(e.target.id==='heroq')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('click',e=>{
  if(e.target.closest('#uilang,#theme'))refreshShell();
- if(e.target.closest('#homeGuide')){autoCur=false;emptyRoute('');groupIndex=-1;library();$('library').scrollIntoView()}
+ if(e.target.closest('#homeGuide')){autoCur=false;emptyRoute('');library();$('library').scrollIntoView()}
 });
 new MutationObserver(()=>{
  if($('route').querySelector('.route-h')&&!$('homeGuide')){

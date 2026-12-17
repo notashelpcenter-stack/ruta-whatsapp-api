@@ -7,7 +7,7 @@ const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.searc
 const V2=typeof location!=='undefined'&&/\/v2\//.test(location.pathname),memOnly=demoMode||V2;
 const MK='waRuta.codex.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-16x';
+const VER='2026-12-17a';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
