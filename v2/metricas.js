@@ -7,7 +7,7 @@ const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.searc
 const V2=typeof location!=='undefined'&&/\/v2\//.test(location.pathname),memOnly=demoMode||V2;
 const MK='waRuta.codex.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-16w';
+const VER='2026-12-16x';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
@@ -61,16 +61,8 @@ function retryPending(){
 // Tras cada evento se redibuja el Registro (si app.js ya cargó) para que el contador de filas pendientes no quede atrasado.
 // Los eventos ya enviados (x=1) se guardan 7 días: alcanzan para no duplicar la fila "respuesta" al recargar y no dejan
 // meses de números de caso en el navegador (auditoría 2 dic 2026). Los pendientes duran 30 días y, al llegar al tope, se descartan antes los enviados.
-const auditText=new Map([
-  ['caso','ID registrado. Sin valoración en este evento.'],
-  ['guia','Guía mostrada. No confirma resolución.'],
-  ['respuesta','Respuesta copiada. No confirma envío ni resolución.'],
-  ['nota','Nota copiada. No confirma resolución.'],
-  ['util','El analista indicó que la guía le sirvió.'],
-  ['no_resuelto','El analista reportó una dificultad. Ver motivo.']
-]);
 const KEEP=7*864e5,KEEP_P=30*864e5;
-try{const a=evGet(),now=Date.now(),b=a.filter(e=>now-Date.parse(e.t)<(e.x?KEEP:KEEP_P)).map(({comentario,...e})=>comentario&&comentario===auditText.get(e.ev)?{...e,comentario}:e);if(b.length!==a.length||a.some(e=>'comentario' in e))evSet(b)}catch(e){}
+try{const a=evGet(),now=Date.now(),b=a.filter(e=>now-Date.parse(e.t)<(e.x?KEEP:KEEP_P)).map(({comentario,...e})=>e);if(b.length!==a.length||a.some(e=>'comentario' in e))evSet(b)}catch(e){}
 // id correlativo (6 dic 2026, pedido de TR): "analista-sesión-n", con n=1,2,3… en cada carga de la página.
 // Con no-cors una fila perdida no se ve; con n seguido la hoja detecta el hueco (n=41 y 43 → falta 42).
 // La sesión (hora de carga + azar) y el contador en memoria hacen el id único aunque haya dos pestañas: un contador
@@ -79,7 +71,7 @@ try{const a=evGet(),now=Date.now(),b=a.filter(e=>now-Date.parse(e.t)<(e.x?KEEP:K
 const SES=Date.now().toString(36)+rid().slice(0,4);let SEQ=0;
 function track(ev,data){
   // id: quita duplicados entre el formulario y el respaldo manual (un envío que llegó pero no se marcó, o un pegado doble).
-  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:AID+'-'+SES+'-'+(++SEQ),v:VEV},data),a=evGet();if(auditText.has(ev))e.comentario=auditText.get(ev);a.push(e);evSet(a);sendForm(e);
+  const e=Object.assign({t:new Date().toISOString(),aid:AID,ev,x:0,id:AID+'-'+SES+'-'+(++SEQ),v:VEV},data),a=evGet();a.push(e);evSet(a);sendForm(e);
   if(typeof renderLog==='function')renderLog();
 }
 if(typeof addEventListener==='function'){addEventListener('online',retryPending);setTimeout(retryPending,3000)}
