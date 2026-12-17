@@ -386,3 +386,4 @@ $('ncase').addEventListener('input',e=>{const f=e.target,d=f.value.replace(/\D/g
   flagged.clear();lastR=null;
   if(cur)show(cur)});
 $('ncase').addEventListener('blur',e=>{if(e.target.value&&!caseOk())e.target.setAttribute('aria-invalid',true)});
+try{if(!sessionStorage.getItem('waRuta.open')){sessionStorage.setItem('waRuta.open','1');track('abrir',{idioma:ui})}}catch(e){track('abrir',{idioma:ui})}

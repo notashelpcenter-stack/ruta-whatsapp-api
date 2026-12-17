@@ -85,7 +85,7 @@ console.log('metricas.test: beta OK')}
     assert.strictEqual(row.length,13);
     assert.strictEqual(row[2],ev);
     assert.strictEqual(row[4],caso);
-    assert.ok(row[10]);
+    assert.strictEqual(row[10],'');
     if(ev==='no_resuelto')assert.strictEqual(row[9],'Faltan pasos');
   }
   assert.strictEqual(sent.length,6);
