@@ -4,16 +4,17 @@
 // Cada evento se envía solo al formulario de la empresa (abajo); la cola de este navegador y "Copiar filas pendientes"
 // quedan como respaldo por si el envío falla.
 const demoMode=typeof location!=='undefined'&&new URLSearchParams(location.search).get('demo')==='1';
+const V2=typeof location!=='undefined'&&/\/v2\//.test(location.pathname),memOnly=demoMode||V2;
 const MK='waRuta.codex.ev',MCAP=3000,memEv=[];
 // Subir VER junto con ?v= de index.html en cada despliegue: separa en la hoja las filas de prueba y de cada versión.
-const VER='2026-12-16v';
+const VER='2026-12-16w';
 // randomUUID solo existe en https/localhost; sin él todos los analistas quedaban como "sin-almacen".
 const rid=()=>crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36);
 let AID='';
 try{if(demoMode)AID='demo';else AID=localStorage.getItem('waRuta.aid')||'';if(!AID){AID=rid().slice(0,8);localStorage.setItem('waRuta.aid',AID)}}catch(e){AID=AID||rid().slice(0,8)}
 let invalidStore=false;
 function evGet(){
- if(demoMode)return memEv;
+ if(memOnly)return memEv;
  try{
   const rows=JSON.parse(localStorage.getItem(MK)||'[]');
   if(!Array.isArray(rows))throw Error();
@@ -23,7 +24,8 @@ function evGet(){
 }
 // Borra los comentarios libres que hayan quedado en este navegador antes del 2 dic 2026, para que no salgan en un envío pendiente.
 // La columna "comentario" se queda vacía en vez de quitarse: quitarla correría id y version en la hoja ya creada.
-function evSet(a){try{if(demoMode||invalidStore){memEv.splice(0,memEv.length,...a.slice(-MCAP));return}localStorage.setItem(MK,JSON.stringify(a.slice(-MCAP)))}catch(e){memEv.splice(0,memEv.length,...a.slice(-MCAP))}}
+const capEv=a=>{let n=a.length-MCAP;return n>0?a.filter(e=>!(e.x&&n>0&&n--)).slice(-MCAP):a};
+function evSet(a){a=capEv(a);try{if(memOnly||invalidStore){memEv.splice(0,memEv.length,...a);return}localStorage.setItem(MK,JSON.stringify(a))}catch(e){memEv.splice(0,memEv.length,...a)}}
 // x: 1 cuando la fila ya se copió para la hoja.
 // Envío automático a un Google Form vinculado a la hoja, para que el analista no tenga que pegar (pedido de TR, 29 nov 2026).
 // El formulario tiene UNA pregunta ("fila") que recibe todas las columnas separadas por "|": agregar una columna no obliga
@@ -40,7 +42,7 @@ const rowPipe=e=>MKEYS.map(k=>cellTsv(k,e[k]).replace(/\|/g,'/')).join('|');
 const inFlight=new Set();
 // En local (servidor de pruebas) no se envía nada: cada sesión de prueba dejaba una fila «abrir» en la hoja real (6 dic 2026).
 const LOCAL=typeof location!=='undefined'&&(demoMode||location.protocol!=='https:'||location.host!=='notashelpcenter-stack.github.io'||!/^\/ruta-whatsapp-api\/(beta\/)?(index\.html)?$/.test(location.pathname));
-const VEV=VER+(typeof location!=='undefined'&&/\/beta\//.test(location.pathname)?'-beta':'');
+const VEV=VER+(V2?'-v2':typeof location!=='undefined'&&/\/beta\//.test(location.pathname)?'-beta':'');
 function sendForm(e){
   if(!FORM.url||LOCAL||inFlight.has(e.id))return Promise.resolve();
   inFlight.add(e.id);
@@ -53,11 +55,12 @@ function sendForm(e){
 // si Google la recibió pero la red falló al responder: la hoja quita duplicados por id.
 function retryPending(){
   if(typeof navigator!=='undefined'&&navigator.onLine===false)return Promise.resolve();
-  return Promise.all(pending().slice(0,50).map(sendForm));
+  const n=pending().length;
+  return Promise.all(pending().slice(0,50).map(sendForm)).then(()=>{const m=pending().length;if(m&&m<n)return retryPending()});
 }
 // Tras cada evento se redibuja el Registro (si app.js ya cargó) para que el contador de filas pendientes no quede atrasado.
 // Los eventos ya enviados (x=1) se guardan 7 días: alcanzan para no duplicar la fila "respuesta" al recargar y no dejan
-// meses de números de caso en el navegador (auditoría 2 dic 2026). Los pendientes no se tocan: son el respaldo.
+// meses de números de caso en el navegador (auditoría 2 dic 2026). Los pendientes duran 30 días y, al llegar al tope, se descartan antes los enviados.
 const auditText=new Map([
   ['caso','ID registrado. Sin valoración en este evento.'],
   ['guia','Guía mostrada. No confirma resolución.'],
