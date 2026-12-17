@@ -113,3 +113,36 @@ button.faq-jump:hover,.com.faq summary:hover{background:light-dark(#d3f4ee,#1c3b
 .community-notice .comw strong{color:var(--amber);font-weight:750}
 .community-notice .rule-gap{display:block;height:8px}
 .cpend{margin:16px 0 0;align-items:center}
+:root.wa{--card:light-dark(#fff,#17272e);--bg:light-dark(#f5f9f8,#0f1c22);--ink:light-dark(#132e31,#effaf7);--mute:light-dark(#4a6367,#acc4c7);--line:light-dark(#dce8e5,#2c4248);--field:light-dark(#708780,#77938f);--route:light-dark(#006e59,#54e0b2);--chip:light-dark(#d8f7ed,#14453f);--link:var(--route)}
+.wa body{background:light-dark(#f1f2eb,#0a171c);isolation:isolate}
+.wa body:before{content:"";position:fixed;inset:0;background:url('patron-whatsapp.png') center bottom/auto 114% repeat-x;opacity:.64;mix-blend-mode:luminosity;pointer-events:none;z-index:-1}
+:root[data-theme=light].wa body:before{filter:invert(1);opacity:.84}
+@media(prefers-color-scheme:light){:root.wa:not([data-theme=dark]) body:before{filter:invert(1);opacity:.84}}
+.wa header.band{background:light-dark(#fff,#18232b)}
+.wa #analytics{background:light-dark(#f1edff,#35304f);color:light-dark(#5432ad,#d4c4ff)}
+.wa .htxt h1{display:flex;align-items:center;gap:9px}
+.wa .htxt h1:before{content:"";height:9px;width:9px;background:#20bd77;border-radius:50%;box-shadow:0 0 0 4px #20bd771c}
+.wa .panel,.wa .topics,.wa .hero{border-radius:19px;box-shadow:0 4px 15px #001f2412}
+.wa #library .hero{position:relative;isolation:isolate;overflow:hidden;padding:20px 22px;background:radial-gradient(ellipse at 100% 130%,#25d396,transparent 56%),linear-gradient(108deg,#004a43,#00705d 70%,#009577);border:none}
+.wa #library .hero:before{content:"";position:absolute;inset:0;background:url('patron-whatsapp.png') right 48%/480px auto repeat;mix-blend-mode:screen;filter:contrast(2.4) brightness(1.9);opacity:.22;z-index:-1;mask-image:linear-gradient(90deg,transparent 15%,#000)}
+.wa .hero label{font-size:20px;line-height:1.3;color:white;letter-spacing:-.35px;margin-bottom:13px}
+.wa #findGuide{border-radius:26px;background:light-dark(#fff,#0f2228);padding-inline:18px;box-shadow:0 3px 9px #0035292e;border-color:transparent}
+.wa #findGuide:focus-within{outline:3px solid #80ffcf;outline-offset:2px}
+.wa #findGuide kbd{background:var(--bg);border-color:var(--line)}
+.wa .rail [aria-selected=true]{background:var(--chip);color:var(--route);box-shadow:inset 3px 0 var(--route)}
+.wa .rail [aria-selected=true] svg,.wa .pane i,.wa .pane h3 span{color:var(--route)}
+.wa .pane h3 span{background:var(--chip);border-radius:50%}
+.wa .pane button:hover{color:var(--ink);background:var(--chip)}
+.wa .pane button{min-height:58px}
+.wa button.main,.wa #codesec .codr{background:light-dark(#00735e,#38d99c);color:light-dark(white,#08271d)}
+.wa button.main:hover,.wa #codesec .codr:hover{background:light-dark(#005749,#72efb3)}
+.wa #reply{background:light-dark(#ebfff1,#103933);border-radius:19px 3px 19px 19px;border:1px solid light-dark(#b8e6cf,#265449);--rv:var(--route);--rb:var(--route);padding:clamp(12px,2vw,22px);--mute:light-dark(#344f4c,#c7e3da)}
+.wa #reply .r-step>summary>b{background:var(--route);color:var(--card)}
+.wa .cbar{background:var(--card)}
+@media(max-width:920px){.wa .hero label{font-size:17px}}
+@media(max-width:600px){.wa .htxt h1{display:none}}
+.wa #codes tbody td:first-child{color:var(--route)}
+.wa .ptag,.wa .calert b{color:light-dark(#914500,#ffc176)}
+.wa .cats button[aria-pressed=true] .ptag{color:inherit}
+.wa .steps li.now span{color:var(--card)}
+.wa #findGuide:focus-within{box-shadow:0 0 0 7px #003932}
