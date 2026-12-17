@@ -121,7 +121,6 @@ button.faq-jump:hover,.com.faq summary:hover{background:light-dark(#d3f4ee,#1c3b
 .wa header.band{background:light-dark(#fff,#18232b)}
 .wa #analytics{background:light-dark(#f1edff,#35304f);color:light-dark(#5432ad,#d4c4ff)}
 .wa .htxt h1{display:flex;align-items:center;gap:9px}
-.wa .htxt h1:before{content:"";height:9px;width:9px;background:#20bd77;border-radius:50%;box-shadow:0 0 0 4px #20bd771c}
 .wa .panel,.wa .topics,.wa .hero{border-radius:19px;box-shadow:0 4px 15px #001f2412}
 .wa #library .hero{position:relative;isolation:isolate;overflow:hidden;padding:20px 22px;background:radial-gradient(ellipse at 100% 130%,#25d396,transparent 56%),linear-gradient(108deg,#004a43,#00705d 70%,#009577);border:none}
 .wa #library .hero:before{content:"";position:absolute;inset:0;background:url('patron-whatsapp.png') right 48%/480px auto repeat;mix-blend-mode:screen;filter:contrast(2.4) brightness(1.9);opacity:.22;z-index:-1;mask-image:linear-gradient(90deg,transparent 15%,#000)}
@@ -146,3 +145,8 @@ button.faq-jump:hover,.com.faq summary:hover{background:light-dark(#d3f4ee,#1c3b
 .wa .cats button[aria-pressed=true] .ptag{color:inherit}
 .wa .steps li.now span{color:var(--card)}
 .wa #findGuide:focus-within{box-shadow:0 0 0 7px #003932}
+.htxt .home{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;border-left:1px solid var(--line);padding:4px 10px 4px 20px;border-radius:0 10px 10px 0}
+.htxt .home h1{border:0;padding:0}
+.htxt .home:hover{background:var(--chip)}
+.walogo{flex:none}
+@media(max-width:860px){.htxt .home{padding-left:8px}}
