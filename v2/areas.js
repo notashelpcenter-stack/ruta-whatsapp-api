@@ -47,6 +47,7 @@ $('library').onkeydown=e=>{
 };
 function refreshShell(){
  areaControl();
+ {const h=$('home'),l=txt('Ir al inicio','Ir para o início');h.title=l;h.setAttribute('aria-label',l+': '+areas[areaIndex].name)}
  document.querySelector('[for=nlu]').textContent=txt('Otro enlace del catálogo','Outro link do catálogo');
  $('guideUrls').replaceChildren(...Array.from(catalogUrls,([u,k])=>new Option(lab(k),u)));
  $('hcase').textContent=tr('hcase');
@@ -71,6 +72,7 @@ $('library').addEventListener('compositionend',e=>{if(e.target.id==='heroq')e.ta
 document.addEventListener('click',e=>{
  if(e.target.closest('#uilang,#theme'))refreshShell();
  if(e.target.closest('#homeGuide')){autoCur=false;emptyRoute('');library();$('library').scrollIntoView()}
+ if(e.target.closest('#home')){e.preventDefault();autoCur=false;emptyRoute('');library();scrollTo({top:0,behavior:'smooth'})}
 });
 new MutationObserver(()=>{
  if($('route').querySelector('.route-h')&&!$('homeGuide')){
