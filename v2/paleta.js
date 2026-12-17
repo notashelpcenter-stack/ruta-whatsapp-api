@@ -26,9 +26,9 @@ function palRender(){
   $('palq').setAttribute('aria-activedescendant',palRes.length?'po'+palSel:'');
   const s=$('pall').querySelector('[aria-selected=true]');if(s)s.scrollIntoView({block:'nearest'});
 }
-function palOpen(){
+function palOpen(q=''){
   $('palh').textContent=tr('palH');$('palq').placeholder=tr('palP');$('palk').textContent=tr('palK');
-  $('palq').value='';palSel=0;palRender();$('pal').showModal();$('palq').focus();
+  $('palq').value=q;palSel=0;palRender();$('pal').showModal();$('palq').focus();
 }
 function palPick(i){
   const x=palRes[i];if(!x)return;$('pal').close();
@@ -41,6 +41,7 @@ document.addEventListener('click',e=>{
 });
 $('palq').addEventListener('input',()=>{palSel=0;palRender()});
 $('palq').addEventListener('keydown',e=>{
+  if(e.isComposing)return;
   if(e.key==='ArrowDown'){e.preventDefault();palSel=Math.min(palSel+1,palRes.length-1);palRender()}
   else if(e.key==='ArrowUp'){e.preventDefault();palSel=Math.max(palSel-1,0);palRender()}
   else if(e.key==='Enter'){e.preventDefault();palPick(palSel)}
