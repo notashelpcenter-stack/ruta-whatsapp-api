@@ -1,0 +1,326 @@
+{
+ "consultas": [
+  [
+   "es",
+   "plantila rechazada",
+   "plantillas"
+  ],
+  [
+   "es",
+   "mensaje no entregado",
+   "errores,131026"
+  ],
+  [
+   "es",
+   "verificar empresa",
+   "verificacion"
+  ],
+  [
+   "es",
+   "me sale 131047",
+   "131047"
+  ],
+  [
+   "es",
+   "190 token vencido",
+   "190"
+  ],
+  [
+   "es",
+   "error 131026 con 2 números",
+   "131026"
+  ],
+  [
+   "es",
+   "{\"error\":{\"code\":100,\"error_subcode\":2388091}}",
+   "100"
+  ],
+  [
+   "es",
+   "no puedo cambiar el nombre visible",
+   "nombre"
+  ],
+  [
+   "es",
+   "bajó la calidad del número",
+   "limites"
+  ],
+  [
+   "es",
+   "meta bloqueó mi cuenta",
+   "restringida"
+  ],
+  [
+   "es",
+   "qué cuesta mandar mensajes",
+   "precios"
+  ],
+  [
+   "es",
+   "me denegaron la tarjeta",
+   "facturacion"
+  ],
+  [
+   "es",
+   "mover mi teléfono a otro portafolio",
+   "portafolio"
+  ],
+  [
+   "es",
+   "quiero la insignia azul",
+   "insignia"
+  ],
+  [
+   "es",
+   "convivir app y api",
+   "numero"
+  ],
+  [
+   "es",
+   "me falla el webhook",
+   "tecnico"
+  ],
+  [
+   "es",
+   "necesito un proveedor",
+   "proveedor"
+  ],
+  [
+   "es",
+   "desvincular línea de crédito",
+   "lineacredito"
+  ],
+  [
+   "es",
+   "no recibo el pin de registro",
+   "codnum"
+  ],
+  [
+   "es",
+   "mi cliente no recibe el OTP",
+   "otp"
+  ],
+  [
+   "pt",
+   "modelo recusado",
+   "plantillas"
+  ],
+  [
+   "pt",
+   "mensagem não entregue",
+   "errores,131026"
+  ],
+  [
+   "pt",
+   "verificar empresa",
+   "verificacion"
+  ],
+  [
+   "pt",
+   "aparece 131047",
+   "131047"
+  ],
+  [
+   "pt",
+   "190 token expirado",
+   "190"
+  ],
+  [
+   "pt",
+   "erro 131026 após 2 tentativas",
+   "131026"
+  ],
+  [
+   "pt",
+   "{\"error\":{\"code\":100,\"error_subcode\":2388091}}",
+   "100"
+  ],
+  [
+   "pt",
+   "nome de exibição foi recusado",
+   "nombre"
+  ],
+  [
+   "pt",
+   "qualidade do número caiu",
+   "limites"
+  ],
+  [
+   "pt",
+   "minha conta foi banida",
+   "restringida"
+  ],
+  [
+   "pt",
+   "quanto custa enviar mensagens",
+   "precios"
+  ],
+  [
+   "pt",
+   "cartão recusado",
+   "facturacion"
+  ],
+  [
+   "pt",
+   "mudar número para outro portfólio",
+   "portafolio"
+  ],
+  [
+   "pt",
+   "quero o selo azul",
+   "insignia"
+  ],
+  [
+   "pt",
+   "coexistência com o aplicativo",
+   "numero"
+  ],
+  [
+   "pt",
+   "problema no webhook",
+   "tecnico"
+  ],
+  [
+   "pt",
+   "preciso de um provedor",
+   "proveedor"
+  ],
+  [
+   "pt",
+   "remover linha de crédito",
+   "lineacredito"
+  ],
+  [
+   "pt",
+   "não chega o código de cadastro",
+   "codnum"
+  ],
+  [
+   "pt",
+   "meu cliente não recebe OTP",
+   "otp"
+  ],
+  [
+   "es",
+   "ID 131047",
+   ""
+  ],
+  [
+   "es",
+   "teléfono +1 131047 333",
+   ""
+  ],
+  [
+   "es",
+   "131047.2",
+   ""
+  ],
+  [
+   "pt",
+   "{\"timestamp\":131047,\"code\":9999999}",
+   ""
+  ],
+  [
+   "pt",
+   "versão 2.24.17",
+   ""
+  ],
+  [
+   "pt",
+   "+55 11 91310-4700",
+   ""
+  ],
+  [
+   "es",
+   "16/12/2026",
+   ""
+  ],
+  [
+   "es",
+   "1310488",
+   ""
+  ]
+ ],
+ "retos": [
+  [
+   "teléfono error 131047",
+   "131047"
+  ],
+  [
+   "error 131047 en el teléfono +55 11 99999-8888",
+   "131047"
+  ],
+  [
+   "Error: (#131047) Re-engagement message",
+   "131047"
+  ],
+  [
+   "(#100) Invalid parameter",
+   "100"
+  ],
+  [
+   "131047 131026",
+   "131047,131026"
+  ],
+  [
+   "{\"entry\":[{\"changes\":[{\"value\":{\"statuses\":[{\"status\":\"failed\",\"errors\":[{\"code\":131047,\"title\":\"Re-engagement message\"}]}]}}]}]}",
+   "131047"
+  ],
+  [
+   "[{\"code\":131026,\"title\":\"Message undeliverable\"}]",
+   "131026"
+  ],
+  [
+   "Respuesta de la API: {\"error\":{\"message\":\"(#131030) Recipient phone number not in allowed list\",\"code\":131030}}",
+   ""
+  ],
+  [
+   "el código de verificación es 131000",
+   ""
+  ],
+  [
+   "mi código OTP 132000 no llega",
+   ""
+  ],
+  [
+   "mi pin es 131047",
+   ""
+  ],
+  [
+   "tengo 4 números en la cuenta",
+   ""
+  ],
+  [
+   "enviamos 100 mensajes y fallaron",
+   ""
+  ],
+  [
+   "mi número 1310470000",
+   ""
+  ],
+  [
+   "a las 13:10 dejó de funcionar",
+   ""
+  ],
+  [
+   "O código 131026 aparece ao enviar",
+   "131026"
+  ],
+  [
+   "{\"error\":{\"code\":2388091}}",
+   "2388091"
+  ],
+  [
+   "error 131000 al pedir el código de verificación",
+   "131000"
+  ],
+  [
+   "token 190",
+   "190"
+  ],
+  [
+   "meu token venceu 190",
+   "190"
+  ]
+ ]
+}
