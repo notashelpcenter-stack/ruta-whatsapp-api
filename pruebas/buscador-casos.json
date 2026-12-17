@@ -321,6 +321,14 @@
   [
    "meu token venceu 190",
    "190"
+  ],
+  [
+   "{\"entry\":[{\"changes\":[{\"value\":{\"errors\":[{\"code\":131026,\"title\":\"Message undeliverable\"}]}}]}]}",
+   "131026"
+  ],
+  [
+   "{\"entry\":[{\"changes\":[{\"value\":{\"messages\":[{\"errors\":[{\"code\":131051,\"title\":\"Unsupported message type\"}]}]}}]}]}",
+   "131051"
   ]
  ]
 }
