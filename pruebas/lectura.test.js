@@ -1,0 +1,26 @@
+const fs=require('fs'),path=require('path'),assert=require('assert');
+const V=path.join(__dirname,'..','v2');
+const src=['enlaces','temas1','temas2','temas3','temas4','temas5','cortas','codigos','pt1','pt2','pt3','pt4','comunidad','rutascod'].map(f=>fs.readFileSync(path.join(V,f+'.js'),'utf8')).join('\n;\n');
+const {C,L,RS}=new Function(src+';return {C,L,RS}')();
+const lectura=require(path.join(V,'lectura.js'));
+const fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>L[k]?L[k][1]:m);
+const label=u=>{const k=Object.keys(L).find(k=>L[k][1]===u);return k?L[k][0]:''};
+const ent=s=>s.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+const words=s=>s.match(/[\p{L}\p{N}]+/gu)||[];
+let n=0,bad=[];
+const check=(id,raw)=>{
+ const html=lectura(raw,label);
+ const hrefs=[...html.matchAll(/<a class="rl" href="([^"]*)"/g)].map(m=>ent(m[1]));
+ const urls=raw.match(/https?:\/\/[^\s]*[^\s).,;:]/g)||[];
+ const shown=ent(html.replace(/<a class="rl"[\s\S]*?<\/a>/g,' ').replace(/<[^>]+>/g,' '));
+ const a=words(raw.replace(/https?:\/\/[^\s]*[^\s).,;:]/g,' ')).join(' '),b=words(shown).join(' ');
+ if(a!==b||urls.join('\n')!==hrefs.join('\n'))bad.push(id);
+ const open=(html.match(/<(div|details|section|aside|p|h3|h4)[\s>]/g)||[]).length,shut=(html.match(/<\/(div|details|section|aside|p|h3|h4)>/g)||[]).length;
+ if(open!==shut)bad.push(id+' etiquetas');
+ n++;
+};
+for(const c of C)for(const l of ['es','pt','en'])if(c.r&&c.r[l])check(c.id+'/'+l,fill(c.r[l]));
+for(const id in RS)for(const l of ['es','pt','en'])if(RS[id][l])check('corta '+id+'/'+l,fill(RS[id][l]));
+assert.ok(n>300,'se revisaron '+n+' respuestas');
+assert.deepStrictEqual(bad,[],'respuestas con contenido distinto al original');
+console.log('lectura: '+n+' respuestas, mismas palabras y enlaces');

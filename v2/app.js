@@ -108,6 +108,7 @@ ${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol>${x.s[ui].map(s=>{co
 <ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> ${referenceLink(u,t)}${o&&guideHost(u)?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
 }
 // Plantilla de la respuesta visible: la corta si el tema la tiene y el analista la eligió; si no, la completa.
+let replyRaw='';
 const replyTpl=c=>len==='s'&&RS[c.id]?RS[c.id][lang]:c.r[lang];
 // Sin número de caso no se muestra la respuesta (TR, 29 nov 2026): el tema queda en espera (gated) y aparece solo
 // al escribir el número. focus=true cuando el analista eligió el tema con un clic; si lo abrió el triaje mientras
@@ -136,11 +137,11 @@ ${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'
     renderNote();if(focus)$('ncase').focus();return;
   }
   $('ncase').removeAttribute('aria-invalid');
-  const reply=fill(replyTpl(c)),rev=new Date((c.rev||REV)+'T12:00').toLocaleDateString(tr('loc'),{day:'numeric',month:'short',year:'numeric'});
+  const reply=replyRaw=fill(replyTpl(c)),rev=new Date((c.rev||REV)+'T12:00').toLocaleDateString(tr('loc'),{day:'numeric',month:'short',year:'numeric'});
   $('route').innerHTML=head+`<div class="rbar"><div class="row" style="margin:0"><div class="tabs" role="tablist" aria-label="${tr('rl')}">${Object.keys(LN).map(l=>`<button type="button" role="tab" data-l="${l}" aria-selected="${l===lang}">${LN[l]}</button>`).join('')}</div>${RS[c.id]?`<div class="seg" role="group" aria-label="${tr('lenL')}">${['s','f'].map(v=>`<button type="button" data-len="${v}" aria-pressed="${len===v}">${tr(v==='s'?'lenS':'lenF')}</button>`).join('')}</div>`:''}</div><span class="row" style="margin:0"><span class="toast" id="t1" role="status"></span><button type="button" class="main" id="cp" title="${tr('kbd')}">${esc(tr('cpFor').replace('{n}',$('ncase').value.trim()))}</button></span></div>
 ${det?`<p class="det">${tr('det').replace('{l}',LN[det])}</p>`:''}
 <p class="src"><span class="tc tm">${esc(tr('offB'))}</span> ${esc(tr('replySrc'))}</p>
-${thumbs()}<div class="reply" id="reply">${esc(reply)}</div>
+${thumbs()}${/\n\s*\d{1,2}[.)]\s/.test(reply)?`<button type="button" id="rtog" aria-controls="reply">${ui==='pt'?'Só etapas':'Solo los pasos'}</button>`:''}<div class="reply" id="reply">${lectura(reply,u=>{const k=Object.keys(L).find(k=>L[k][1]===u);return k?lab(k):''})}</div>
 <div class="meta"><span class="hint" style="margin:0">${tr('kbd')} · ${tr('rev')} ${rev}</span></div>
 
 <details class="lk"><summary>${tr('links')} (${c.links.length})</summary><ul class="links">${c.links.map(k=>`<li>${referenceLink(L[k][1],lab(k))}<button type="button" data-k="${k}" data-u="${esc(L[k][1])}">${tr('cl')}</button></li>`).join('')}</ul></details>
@@ -271,8 +272,9 @@ document.addEventListener('click',e=>{
     delete b.dataset.sure;b.textContent=tr('newc');newCase();return}
   if(b.dataset.u&&catalogUrls.has(b.dataset.u)){copy(b.dataset.u,$('t1'),tr('lcopied'));usedL.add(b.dataset.k);renderNote();return}
   if(b.dataset.cu&&guideHost(b.dataset.cu)){copy(b.dataset.cu,$('t1'),tr('lcopied'));manL.set(b.dataset.cu,b.dataset.ct);renderNote();return}
+  if(b.id==='rtog'){const d=[...$('reply').querySelectorAll('details.r-step')],o=!d.some(x=>x.open);d.forEach(x=>x.open=o);b.textContent=o?(ui==='pt'?'Só etapas':'Solo los pasos'):(ui==='pt'?'Expandir tudo':'Expandir todo');return}
   if(b.id==='cp'){const id=cur,R={tema:id,caso:$('ncase').value.trim(),idioma:lang,largo:len==='s'&&RS[id]?'corta':'completa',conf:conf||'',origen:pick};
-    copy($('reply').textContent,$('t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);if(!evGet().some(e=>e.ev==='respuesta'&&e.tema===id&&e.caso===R.caso))track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
+    copy(replyRaw,$('t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);if(!evGet().some(e=>e.ev==='respuesta'&&e.tema===id&&e.caso===R.caso))track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
   if(b.id==='nadd'){$('nassets').insertAdjacentHTML('beforeend',assetRow());arows().pop().querySelector('select').focus();return}
   if(b.dataset.rm!==undefined){const r=b.closest('.arow');if(arows().length>1){r.remove();$('nadd').focus()}else renderAssets(['']);$('nprev').textContent=noteText();return}
   if(b.id==='nla'){addLink();return}
