@@ -77,8 +77,6 @@ main>.band{padding-block:28px}.tool{gap:20px}.panel,.hero{border-radius:16px;box
 .analyst-tip #comh{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:16px;margin:0 0 12px;color:var(--ink)}
 .analyst-tip #comh .tc{font-size:12px;color:light-dark(#914500,#ffc176);border-color:currentColor}
 .analyst-tip .analyst-action{margin:0;padding:15px 18px;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink);background:light-dark(#e1f6f3,#123635);border-left:4px solid light-dark(#008477,#52d9c2);border-radius:4px 12px 12px 4px;overflow-wrap:anywhere}
-.analyst-tip .comw{background:transparent;padding:0;margin:14px 0 0;font-size:14px;line-height:1.5;color:var(--mute);font-weight:400}
-.analyst-tip .comw b{display:block;color:light-dark(#914500,#ffc176);margin-bottom:4px}
 
 .com.faq,.faq-jump{--teal:light-dark(#006c67,#67e4d0);--rim:light-dark(#83cfc5,#317a78)}
 .com.faq{scroll-margin-top:140px;margin-top:24px;border:1px solid var(--rim);border-radius:16px;padding:0 18px 18px;background:light-dark(#edf9f7,#102529)}
@@ -90,10 +88,6 @@ button.faq-jump{display:flex;align-items:center;gap:9px;padding:8px 13px;margin:
 .faq-jump span{font-size:19px;line-height:1}
 button.faq-jump:hover,.com.faq summary:hover{background:light-dark(#d3f4ee,#1c3b40)}
 .com.faq:focus-visible,button.faq-jump:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.faq .usage{display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;font-size:14px;color:var(--mute);margin-bottom:14px}
-.faq .usage strong{color:light-dark(#914500,#ffd39a)}
-.faq .usage button{font-size:14px;color:var(--link);background:none;border:none;text-decoration:underline;text-underline-offset:3px;min-height:28px;padding:0}
-.faq .comw{font-size:14px;line-height:1.55;margin:0 0 16px}
 .com.faq details{background:var(--card);margin:10px 0 0;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden}
 .com.faq summary{display:flex;align-items:center;gap:12px;justify-content:space-between;list-style:none;font-size:16px;line-height:1.45;padding:14px 16px;font-weight:700}
 .com.faq summary:after{color:var(--teal)}
@@ -109,3 +103,12 @@ button.faq-jump:hover,.com.faq summary:hover{background:light-dark(#d3f4ee,#1c3b
 .com.faq .tc{background:light-dark(#fff0d9,#402e1d);color:light-dark(#874000,#ffc47a)}
 .com.faq .tm{background:light-dark(#e3eeff,#203652);color:light-dark(#154e9b,#a9d2ff)}
 .com.faq .hint,.com.faq .links{margin:8px 16px 14px}
+
+.com .community-notice{--amber:light-dark(#844000,#ffca70);background:light-dark(#fff6e1,#312619);color:light-dark(#432e17,#fff1db);border:1px solid light-dark(#dfaf53,#91672c);border-left:5px solid light-dark(#bb6700,#ffb540);border-radius:12px;padding:15px 18px;margin:16px 0}
+.com .community-notice:last-child{margin-bottom:0}
+.community-notice h4{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;color:var(--amber);margin:0 0 10px;font-size:18px;line-height:1.3}
+.community-notice h4 span{font-size:13px;font-weight:700;border:1px solid currentColor;border-radius:7px;padding:3px 8px}
+.com .community-notice .comw{margin:0;padding:0;background:transparent;color:inherit;font-size:15px;line-height:1.55;font-weight:400}
+.community-notice .comw b{display:block;margin-bottom:8px;font-size:16px}
+.community-notice .comw strong{color:var(--amber);font-weight:750}
+.community-notice .rule-gap{display:block;height:8px}
