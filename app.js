@@ -15,7 +15,7 @@ const LN={es:'Español',pt:'Português',en:'English'};
 const ES={},ESP={};
 document.querySelectorAll('[data-i]').forEach(el=>ES[el.dataset.i]=el.innerHTML);
 document.querySelectorAll('[data-p]').forEach(el=>ESP[el.dataset.p]=el.placeholder);
-function fill(txt){return txt.replace(/\{(\w+)\}/g,(m,k)=>L[k]?L[k][1]:m)}
+function fill(txt){return txt.replace(/\{(\w+)\}/g,(m,k)=>L[k]&&catalogUrls.has(L[k][1])?L[k][1]:m)}
 const lt=s=>esc(s).replace(/«([^»]+)»/g,(m,t)=>{const d=C.find(x=>!x.hide&&esc(F(x,'t'))===t);return d?`«<a href="#route" class="lnk" data-c="${d.id}">${t}</a>»`:m});
 // copying: copiados en curso; casos.js no deja cambiar de pestaña mientras el callback no haya terminado (6 dic 2026).
 let copying=0;
@@ -45,7 +45,7 @@ function renderPanel(){
 }
 function thumbUp(b){
   const caso=$('ncase').value.trim(),m=$('thmsg');
-  if(isUtil(cur,caso)){m.textContent=tr('thDup');return}
+  if(!caseOk())return; if(isUtil(cur,caso)){m.textContent=tr('thDup');return}
   // Mismos campos que la respuesta, para comparar 👍 por tema, idioma, largo, confianza y origen (auto, manual, codigo…).
   track('util',{tema:cur,caso,idioma:lang,largo:len==='s'&&RS[cur]?'corta':'completa',conf:conf||'',origen:pick});
   b.setAttribute('aria-pressed',true);m.textContent=tr('thOk');
@@ -99,15 +99,39 @@ function newCase(done){
 // para que no se confunda con la respuesta de Meta (pedido de TR, 25 nov 2026).
 // Desde el 6 dic 2026 la parte de comunidad es solo guía: sus enlaces no tienen botón de copiar y no se le pasan al cliente.
 // Los de Meta sí se copian y entran a la nota marcados [Meta], porque QA revisa qué enlaces se dieron.
+const faqIcon='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H9l-5 3v-3a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3z"/><path d="m6 10 1.5 1.5L10 8.5M13 10h4M7 15h10"/></svg>';
+function faqShortcut(id){
+  const count=COM[id]?.length;
+  if(!count)return '';
+  return `<button type="button" class="faq-jump" aria-controls="frequentCases">${faqIcon}${ui==='pt'?'Ver casos frequentes':'Ver casos frecuentes'} (${count})<span aria-hidden="true">↓</span></button>`;
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.faq-jump'))return;
+  const section=$('frequentCases');
+  if(!section)return;
+  section.focus({preventScroll:true});
+  section.scrollIntoView({block:'start',behavior:'instant'});
+});
+function communityNotice(faq=false){
+  const title=ui==='pt'?'Leitura obrigatória':'Lectura obligatoria';
+  const rules=esc(tr('comW2')).replace(/^(Nunca [^(]+)(?= \()/,'<strong>$1</strong>')
+    .replace(/(nunca como [^.]+\.)$/,'<strong>$1</strong>')
+    .replace(/\. (?=«Meta» |Si usas |Se usar )/g,'. <span class="rule-gap"></span>');
+  return `<aside class="community-notice" aria-labelledby="ruleTitle">
+    <h4 id="ruleTitle">${title}<span>${ui==='pt'?'Orientações de uso':'Pautas de uso'}</span>${faq?'<span>'+esc(tr('comB'))+'</span>':''}</h4>
+    <p class="comw" id="comRules"><b>${esc(tr('comW1'))}</b> ${rules}</p>
+  </aside>`;
+}
 function comBlock(id){
   const cm=COM[id];if(!cm)return'';
-  return `<section class="com" aria-labelledby="comh"><h3 id="comh"><span class="tc">${esc(tr('comB'))}</span> ${tr('comH')}</h3>
-<p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p>
-${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol>${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
+  return `<section id="frequentCases" tabindex="-1" class="com faq" aria-labelledby="comh"><h3 id="comh">${faqIcon}<span>${tr('comH')}</span></h3>
+${communityNotice(true)}
+${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol role="list">${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
 <p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(x.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
-<ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> <a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>${o?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
+<ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> ${o?referenceLink(u,t):communityLink(u,t)}${o&&guideHost(u)?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
 }
 // Plantilla de la respuesta visible: la corta si el tema la tiene y el analista la eligió; si no, la completa.
+let replyRaw='';
 const replyTpl=c=>len==='s'&&RS[c.id]?RS[c.id][lang]:c.r[lang];
 // Sin número de caso no se muestra la respuesta (TR, 29 nov 2026): el tema queda en espera (gated) y aparece solo
 // al escribir el número. focus=true cuando el analista eligió el tema con un clic; si lo abrió el triaje mientras
@@ -126,7 +150,7 @@ function show(id,focus){
 ${conf?`<p class="conf" data-c="${conf}"><b>${tr('c'+conf)}</b> ${tr('c'+conf+'h')}</p>`:''}
 <p class="what"><b>${tr('what')}</b> ${lt(F(c,'what'))}</p>
 ${c.cau?`<div class="cau"><b>${tr('cauH')}</b><ul>${F(c,'cau').map(([t,p])=>`<li>${lt(t)} <span class="cs">→ ${p.length?tr(p.length>1?'cauPs':'cauP')+' '+p.join(', '):tr('cauAlt')}</span></li>`).join('')}</ul></div>`:''}
-${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'why').map(([n,t,src])=>`<li><b>${n==='+'?tr('whyAlt'):tr('cauP')+' '+n}:</b> ${lt(t)}${src?` <span class="cs src">${tr('whySrc')}: ${src.map(k=>`<a href="${esc(L[k][1])}" target="_blank" rel="noopener">${esc(lab(k))}</a>`).join(' · ')}</span>`:''}</li>`).join('')}</ul></details>`:''}
+${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'why').map(([n,t,src])=>`<li><b>${n==='+'?tr('whyAlt'):tr('cauP')+' '+n}:</b> ${lt(t)}${src?` <span class="cs src">${tr('whySrc')}: ${src.map(k=>`${referenceLink(L[k][1],lab(k))}`).join(' · ')}</span>`:''}</li>`).join('')}</ul></details>`:''}
 <div class="ask"><b>${tr('ask')}</b> ${lt(F(c,'ask'))}</div>
 <div class="avoid tip"><b>${tr('avoid')}</b> ${lt(F(c,'avoid'))}</div>`;
   if(gated){
@@ -136,16 +160,17 @@ ${c.why?`<details class="cau"><summary><b>${tr('whyH')}</b></summary><ul>${F(c,'
     renderNote();if(focus)$('ncase').focus();return;
   }
   $('ncase').removeAttribute('aria-invalid');
-  const reply=fill(replyTpl(c)),rev=new Date((c.rev||REV)+'T12:00').toLocaleDateString(tr('loc'),{day:'numeric',month:'short',year:'numeric'});
+  const reply=replyRaw=fill(replyTpl(c)),rev=new Date((c.rev||REV)+'T12:00').toLocaleDateString(tr('loc'),{day:'numeric',month:'short',year:'numeric'});
   $('route').innerHTML=head+`<div class="rbar"><div class="row" style="margin:0"><div class="tabs" role="tablist" aria-label="${tr('rl')}">${Object.keys(LN).map(l=>`<button type="button" role="tab" data-l="${l}" aria-selected="${l===lang}">${LN[l]}</button>`).join('')}</div>${RS[c.id]?`<div class="seg" role="group" aria-label="${tr('lenL')}">${['s','f'].map(v=>`<button type="button" data-len="${v}" aria-pressed="${len===v}">${tr(v==='s'?'lenS':'lenF')}</button>`).join('')}</div>`:''}</div><span class="row" style="margin:0"><span class="toast" id="t1" role="status"></span><button type="button" class="main" id="cp" title="${tr('kbd')}">${esc(tr('cpFor').replace('{n}',$('ncase').value.trim()))}</button></span></div>
 ${det?`<p class="det">${tr('det').replace('{l}',LN[det])}</p>`:''}
-<p class="src"><span class="tc tm">${esc(tr('offB'))}</span> ${esc(tr('replySrc'))}</p>
-<div class="reply" id="reply">${esc(reply)}</div>
+${faqShortcut(c.id)}<p class="src"><span class="tc tm">${esc(tr('offB'))}</span> ${esc(tr('replySrc'))}</p>
+${thumbs()}${/\n\s*\d{1,2}[.)]\s/.test(reply)?`<button type="button" id="rtog" aria-controls="reply">${ui==='pt'?'Só etapas':'Solo los pasos'}</button>`:''}<div class="reply" id="reply">${lectura(reply,u=>{const k=Object.keys(L).find(k=>L[k][1]===u);return k?lab(k):''})}</div><div class="row cpend"><button type="button" class="main" id="cp2">${esc(tr('cpFor').replace('{n}',$('ncase').value.trim()))}</button><span class="toast" id="t2" role="status"></span></div>
 <div class="meta"><span class="hint" style="margin:0">${tr('kbd')} · ${tr('rev')} ${rev}</span></div>
-${thumbs()}
-<details class="lk"><summary>${tr('links')} (${c.links.length})</summary><ul class="links">${c.links.map(k=>`<li><a href="${esc(L[k][1])}" target="_blank" rel="noopener">${esc(lab(k))}</a><button type="button" data-k="${k}" data-u="${esc(L[k][1])}">${tr('cl')}</button></li>`).join('')}</ul></details>
+
+<details class="lk"><summary>${tr('links')} (${c.links.length})</summary><ul class="links">${c.links.map(k=>`<li>${referenceLink(L[k][1],lab(k))}<button type="button" data-k="${k}" data-u="${esc(L[k][1])}">${tr('cl')}</button></li>`).join('')}</ul></details>
 ${comBlock(c.id)||codCom(c)}`;
   // Se anuncia solo el título: con aria-live en todo el panel el lector leía la ruta entera en cada tecla.
+  clearTimeout(topicTimer);topicTimer=setTimeout(auditTopic,1200);
   $('rstat').textContent=F(c,'t');
   document.querySelectorAll('.cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===id));
   renderNote();
@@ -164,14 +189,14 @@ function assetRow(t=''){
 function renderAssets(list){list=list||arows().map(aval);$('nassets').innerHTML=(list.length?list:['']).map(assetRow).join('')}
 function renderNote(){
   const c=C.find(x=>x.id===cur),keys=[...new Set([...usedL,...(c?c.links:[])])];
-  $('nlinks').innerHTML=keys.length||manL.size?keys.map(k=>`<label class="chk"><input type="checkbox" data-nk="${k}"${usedL.has(k)?' checked':''}> ${esc(lab(k))}</label>`).join('')+[...manL].map(([u,t])=>`<label class="chk"><input type="checkbox" data-nm="${esc(u)}" checked> ${esc(t||u)}</label>`).join(''):`<p class="hint">${tr('nnol')}</p>`;
+  $('nlinks').innerHTML=keys.length||manL.size?keys.map(k=>`<label class="chk"><input type="checkbox" data-nk="${k}"${usedL.has(k)?' checked':''}> ${esc(lab(k))}</label>`).join('')+[...manL].filter(([u])=>guideHost(u)).map(([u,t])=>`<label class="chk"><input type="checkbox" data-nm="${esc(u)}" checked> ${esc((t?t+" · ":"")+guideHost(u))}</label>`).join(''):`<p class="hint">${tr('nnol')}</p>`;
   if(!whyEd)$('nwhy').value=c?tr('nwhyd').replace('{t}',F(c,'t')):'';
   $('nprev').textContent=noteText();
 }
 function noteText(){
   const c=C.find(x=>x.id===cur),v=id=>$(id).value.trim();
   const as=arows().map(r=>{const s=r.querySelector('select');return s.value?`- ${s.selectedOptions[0].text}: ${tr('nfill')}`:''}).filter(Boolean);
-  const lk=[...[...usedL].map(k=>`- ${lab(k)}: ${L[k][1]}`),...[...manL].map(([u,t])=>`- ${t?t+': ':''}${u}`)];
+  const lk=[...[...usedL].filter(k=>catalogUrls.has(L[k][1])).map(k=>`- ${lab(k)}: ${L[k][1]}`),...[...manL].filter(([u])=>guideHost(u)).map(([u,t])=>`- ${t?t+': ':''}${u}`)];
   return [tr('nh'),
     `${tr('ncasen')}: ${v('ncase')||'—'}`,
     `${tr('nasset')}:`+(as.length?'\n'+as.join('\n'):' —'),
@@ -194,6 +219,11 @@ function copyNote(){
   const m=$('nmsg');
   if(names.length){$('notebox').open=true;m.dataset.err='';m.textContent=tr('nmiss')+' '+names.join(', ');const f=document.querySelector('#ncase[aria-invalid=true],#notesec [aria-invalid=true]');if(f)f.focus();return}
   delete m.dataset.err;
+  const linkedField=['nrol','nwhy'].map($).find(input=>/(?:[a-z][a-z0-9+.-]*:\/\/|www\.|mailto:|[\u202a-\u202e\u2066-\u2069])/i.test(input.value));
+  if(linkedField){
+    m.dataset.err='';m.textContent=ui==='pt'?'Remova links e caracteres de direção do texto. Use o catálogo.':'Quita los enlaces y controles de dirección del texto. Usa el catálogo.';
+    linkedField.focus();return;
+  }
   const b=$('ncp');if(b.disabled)return;
   b.disabled=true;setTimeout(()=>{b.disabled=false},800); // evita registrar dos veces con doble clic
   // registrar y limpiar solo si la copia funcionó: si falla, la nota sigue en pantalla
@@ -202,11 +232,10 @@ function copyNote(){
   copy(noteText(),m,tr('nok'),()=>{if(!logged.has(cur+'|'+caso))addLog(cur);if(!evGet().some(e=>e.ev==='nota'&&e.tema===cur&&e.caso===caso))track('nota',Object.assign({},R,{caso}));newCase('✓ '+tr('nok'))});
 }
 function addLink(){
-  const u=$('nlu').value.trim();let ok=false;
-  try{ok=/^https?:$/.test(new URL(u).protocol)}catch(e){}
+  const u=$('nlu').value.trim();const ok=catalogUrls.has(u);
   const m=$('nmsg');
-  if(!ok){$('nlu').setAttribute('aria-invalid',true);m.dataset.err='';m.textContent=tr('badurl');$('nlu').focus();return}
-  manL.set(u,$('nll').value.trim());$('nlu').value='';$('nll').value='';$('nlu').removeAttribute('aria-invalid');m.textContent='';renderNote();
+  if(!ok){$('nlu').setAttribute('aria-invalid',true);m.dataset.err='';m.textContent=ui==='pt'?'Use um endereço exato do catálogo de guias.':'Usa una dirección exacta del catálogo de guías.';$('nlu').focus();return}
+  manL.set(u,lab(catalogUrls.get(u)));$('nlu').value='';$('nll').value='';$('nlu').removeAttribute('aria-invalid');m.textContent='';renderNote();
 }
 function clearNote(){
   renderAssets(['']);
@@ -235,6 +264,8 @@ function applyUI(){
   document.title=ui==='pt'?'Rota WhatsApp API':'Ruta WhatsApp API';
   document.querySelectorAll('[data-i]').forEach(el=>{el.innerHTML=ui==='pt'?ST[el.dataset.i]:ES[el.dataset.i]});
   document.querySelectorAll('[data-p]').forEach(el=>{el.placeholder=ui==='pt'?SP[el.dataset.p]:ESP[el.dataset.p]});
+  const official=document.querySelector('[data-i="hintc"] a');
+  if(official)official.outerHTML=referenceLink(official.getAttribute('href'),official.textContent);
   $('uilang').textContent=tr('btn');$('newc').textContent=tr('newc');delete $('newc').dataset.sure;$('nav').setAttribute('aria-label',tr('nav'));themeLabel();
   $('roles').innerHTML=tr('roles').map(r=>`<option value="${esc(r)}">`).join('');
   const cb=$('clr');delete cb.dataset.sure;cb.textContent=tr('clr');
@@ -262,10 +293,11 @@ document.addEventListener('click',e=>{
     // Con la nota a medias pide un segundo clic: borrar el caso entero de un toque perdía lo escrito.
     if(noteDirty()&&!b.dataset.sure){b.dataset.sure='1';b.textContent=tr('newsure');setTimeout(()=>{delete b.dataset.sure;b.textContent=tr('newc')},4000);return}
     delete b.dataset.sure;b.textContent=tr('newc');newCase();return}
-  if(b.dataset.u){copy(b.dataset.u,$('t1'),tr('lcopied'));usedL.add(b.dataset.k);renderNote();return}
-  if(b.dataset.cu){copy(b.dataset.cu,$('t1'),tr('lcopied'));manL.set(b.dataset.cu,b.dataset.ct);renderNote();return}
-  if(b.id==='cp'){const id=cur,R={tema:id,caso:$('ncase').value.trim(),idioma:lang,largo:len==='s'&&RS[id]?'corta':'completa',conf:conf||'',origen:pick};
-    copy($('reply').textContent,$('t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);if(!evGet().some(e=>e.ev==='respuesta'&&e.tema===id&&e.caso===R.caso))track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
+  if(b.dataset.u&&catalogUrls.has(b.dataset.u)){copy(b.dataset.u,$('t1'),tr('lcopied'));usedL.add(b.dataset.k);renderNote();return}
+  if(b.dataset.cu&&guideHost(b.dataset.cu)){copy(b.dataset.cu,$('t1'),tr('lcopied'));manL.set(b.dataset.cu,b.dataset.ct);renderNote();return}
+  if(b.id==='rtog'){const d=[...$('reply').querySelectorAll('details.r-step')],o=!d.some(x=>x.open);d.forEach(x=>x.open=o);b.textContent=o?(ui==='pt'?'Só etapas':'Solo los pasos'):(ui==='pt'?'Expandir tudo':'Expandir todo');return}
+  if(b.id==='cp'||b.id==='cp2'){const id=cur,R={tema:id,caso:$('ncase').value.trim(),idioma:lang,largo:len==='s'&&RS[id]?'corta':'completa',conf:conf||'',origen:pick};
+    copy(replyRaw,$(b.id==='cp2'?'t2':'t1'),tr('rcopied'),()=>{lastR=R;const lk=id+'|'+R.caso;if(!logged.has(lk)){addLog(id);logged.add(lk);if(!evGet().some(e=>e.ev==='respuesta'&&e.tema===id&&e.caso===R.caso))track('respuesta',R)}});for(const m of replyTpl(C.find(x=>x.id===cur)).matchAll(/\{(\w+)\}/g))if(L[m[1]])usedL.add(m[1]);renderNote();$('notebox').open=true;return}
   if(b.id==='nadd'){$('nassets').insertAdjacentHTML('beforeend',assetRow());arows().pop().querySelector('select').focus();return}
   if(b.dataset.rm!==undefined){const r=b.closest('.arow');if(arows().length>1){r.remove();$('nadd').focus()}else renderAssets(['']);$('nprev').textContent=noteText();return}
   if(b.id==='nla'){addLink();return}
@@ -277,8 +309,8 @@ document.addEventListener('click',e=>{
 });
 // Registro de casos y, aparte, marcados "falta tema o no sirvió": solo fecha y tema, nunca el texto del cliente.
 const FK='waRuta.flags',memLog={};
-function getLog(k='waRuta.log'){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return memLog[k]||[]}}
-function setLog(a,k='waRuta.log'){memLog[k]=a;try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
+function getLog(k='waRuta.log'){if(demoMode)return memLog[k]||[];try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return memLog[k]||[]}}
+function setLog(a,k='waRuta.log'){memLog[k]=a;if(demoMode)return;try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}}
 // Se registra una vez por tema y por caso; pegar un mensaje nuevo cuenta como caso nuevo. El evento "respuesta" también
 // se busca en el historial guardado: recargar la página vaciaba logged y mandaba la misma fila otra vez (TR, 30 nov 2026).
 // shortcut: si el analista escribe el mensaje a mano sin "Nuevo caso" ni pegar, un mismo tema no se vuelve a contar.
@@ -303,7 +335,7 @@ document.addEventListener('submit',e=>{
   // Sin número válido el "no resuelto" no se cruza con el DSAT, y es el evento que más importa (auditoría 29 nov 2026).
   if(!caseOk()){f.querySelector('.toast').textContent=tr($('ncase').value.trim()?'ncbad':'ncreq');$('ncase').setAttribute('aria-invalid',true);$('ncase').focus();return}
   flagged.add(k);const a=getLog(FK);a.push({t:new Date().toISOString(),c:k});setLog(a,FK);
-  track('no_resuelto',{tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m]});renderLog();
+  track('no_resuelto',{idioma:lang,tema:k,caso:$('ncase').value.trim(),motivo:T.es.mots[m]});renderLog();
   f.outerHTML=`<p class="toast" role="status">${tr('flagok')}</p>`;
 });
 const noteDirty=()=>!!$('nrol').value.trim()||arows().some(aval)||whyEd;
@@ -318,7 +350,11 @@ function openCodeRoute(n){
 // Lo que reporta la comunidad sobre el código: solo guía para el analista, sin enlaces (6 dic 2026).
 function codCom(c){
   const r=c.cod&&CODES.find(x=>x[0]===c.cod),tip=r&&CR(r)[4];if(!tip)return'';
-  return `<section class="com" aria-labelledby="comh"><h3 id="comh"><span class="tc">${esc(tr('comB'))}</span> ${tr('codCom')}</h3><p class="comw"><b>${tr('comW1')}</b> ${tr('comW2')}</p><p>${esc(tip)}</p></section>`;
+  const heading=ui==='pt'?'Sugestão para o analista':'Sugerencia para el analista';
+  return `<section class="com analyst-tip" aria-labelledby="comh">
+<h3 id="comh">${heading}<span class="tc">${esc(tr('comB'))}</span></h3>
+<p class="analyst-action">${esc(tip)}</p>
+${communityNotice()}</section>`;
 }
 function openCodes(q){if(q){$('code').value=q;autoCode=true;renderCodes()}$('codesec').showModal()}
 function addLog(id){const a=getLog();a.push({t:new Date().toISOString(),c:id});setLog(a);renderLog()}
@@ -335,7 +371,7 @@ function renderCodes(){
   const list=CODES.map(r=>({r,d:CR(r)})).filter(x=>!q||x.r[0].includes(q)||norm(x.d.slice(1).join(' ')).includes(q));
   $('ccount').textContent=q?`${list.length} ${tr('of')} ${CODES.length} ${tr('codes')}`:`${CODES.length} ${tr('codes')}`;
   // Sin resultados se muestra el texto buscado como búsqueda, no en la columna de código (auditoría 25 nov 2026).
-  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${d[3]?`<span class="tc tm">${esc(tr('offB'))}</span> `:''}${esc(d[3])}</td><td>${d[4]?`<span class="tc">${esc(tr('comB'))}</span> `+esc(d[4]):''}</td><td><a href="${esc(L[r[5]][1])}" target="_blank" rel="noopener">${esc(lab(r[5]))}</a></td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} <a href="${L.err[1]}" target="_blank" rel="noopener">${tr('search')}</a></td></tr>`;
+  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${d[3]?`<span class="tc tm">${esc(tr('offB'))}</span> `:''}${esc(d[3])}</td><td>${d[4]?`<span class="tc">${esc(tr('comB'))}</span> `+esc(d[4]):''}</td><td>${referenceLink(L[r[5]][1],lab(r[5]))}</td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} ${referenceLink(L.err[1],tr('search'))}</td></tr>`;
 }
 let tm;$('msg').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(suggest,200)});
 // Si ya se copió una respuesta y el pegado reemplaza todo el mensaje, es el cliente siguiente: antes quedaban su
@@ -353,11 +389,30 @@ applyUI();
 // Cabecera fija (6 dic 2026): la barra de casos se pega debajo de ella; en celular la cabecera no es fija y --hh vale 0.
 // --cbh: alto de la barra de casos. Sin él, «Nota interna» y los demás saltos quedaban tapados por las barras fijas.
 {const hd=document.querySelector('header'),cb=$('cbar'),st=document.documentElement.style,hh=()=>{st.setProperty('--hh',(getComputedStyle(hd).position==='sticky'?hd.offsetHeight:0)+'px');st.setProperty('--cbh',cb.offsetHeight+'px')};if(window.ResizeObserver){const o=new ResizeObserver(hh);o.observe(hd);o.observe(cb)}addEventListener('resize',hh);hh()}
-// Una apertura por sesión del navegador: recargar la página no la cuenta otra vez.
-try{if(!sessionStorage.getItem('waRuta.open')){sessionStorage.setItem('waRuta.open','1');track('abrir',{idioma:ui})}}catch(e){track('abrir',{idioma:ui})}
+const seenTopics=new Set();
+let topicTimer;
+function auditTopic(){
+  clearTimeout(topicTimer);
+  if(!cur||seenTopics.has(cur))return;
+  seenTopics.add(cur);
+  track('guia',{tema:cur,idioma:lang,conf:conf||'',origen:pick});
+}
+addEventListener('pagehide',auditTopic);
+document.addEventListener('click',e=>{
+  if(e.target.closest('#cp,#cp2,[data-thup],[data-flag]'))auditTopic();
+},true);
+document.addEventListener('change',e=>{
+  if(e.target.matches('.fform select')&&e.target.value&&caseOk())e.target.form.requestSubmit();
+});
+T.es.hcase='Solo números. El caso se registra al copiar o valorar la respuesta. No se envía el mensaje.';
+T.pt.hcase='Apenas números. O caso é registrado ao copiar ou avaliar a resposta. A mensagem não é enviada.';
+$('hcase').textContent=tr('hcase');
 // Al escribir el número de caso, la respuesta que estaba en espera aparece sola.
 // Muestra la respuesta en espera, o la vuelve a ocultar si el número deja de ser válido.
 // Se quitan espacios, "#" y letras al pegar desde el CRM: el número solo lleva dígitos (TR, 29 nov 2026).
 $('ncase').addEventListener('input',e=>{const f=e.target,d=f.value.replace(/\D/g,'');if(d!==f.value)f.value=d;
-  if(caseOk())f.removeAttribute('aria-invalid');if(cur&&(gated||!caseOk()))show(cur)});
+  if(caseOk())f.removeAttribute('aria-invalid');
+  flagged.clear();lastR=null;
+  if(cur)show(cur)});
 $('ncase').addEventListener('blur',e=>{if(e.target.value&&!caseOk())e.target.setAttribute('aria-invalid',true)});
+try{if(!sessionStorage.getItem('waRuta.open')){sessionStorage.setItem('waRuta.open','1');track('abrir',{idioma:ui})}}catch(e){track('abrir',{idioma:ui})}

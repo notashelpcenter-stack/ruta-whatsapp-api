@@ -66,9 +66,42 @@ assert.deepStrictEqual(d,{consultas:1234,analistas_hoy:10,actualizado:'2026-12-0
 console.log('metricas.test: panel OK')}
 {const run=loc=>{let calls=0;const B=new Function('fetch','location',src+';return {track,evGet}')(()=>{calls++;return Promise.resolve()},loc);B.track('respuesta',{tema:'otp',caso:'1234567'});return {calls,v:B.evGet().pop().v}};
 const ver=/const VER='([^']*)'/.exec(src)[1];
-const b=run({hostname:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/beta/'});
+const b=run({protocol:'https:',host:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/beta/'});
 assert.strictEqual(b.calls,1,'la beta envía al formulario');assert.strictEqual(b.v,ver+'-beta','las filas de la beta llevan la versión con -beta');
-const r=run({hostname:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/'});
+const r=run({protocol:'https:',host:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/'});
 assert.strictEqual(r.calls,1,'el sitio principal envía');assert.strictEqual(r.v,ver,'el sitio principal lleva la versión sin sufijo');
 assert.strictEqual(run({hostname:'127.0.0.1',pathname:'/'}).calls,0,'en local no se envía');
 console.log('metricas.test: beta OK')}
+{
+  const sent=[];
+  const audit=new Function('fetch','location','localStorage',src+';return {track}')((url,opts)=>{
+    sent.push([...opts.body.values()][0].split('|'));
+    return Promise.resolve({type:'opaque'});
+  },{protocol:'https:',host:'notashelpcenter-stack.github.io',pathname:'/ruta-whatsapp-api/'},{getItem:()=>null,setItem:()=>{}});
+  const caso='001234567890123456';
+  for(const ev of ['caso','guia','util','no_resuelto','respuesta','nota']){
+    audit.track(ev,{caso,tema:'plantillas',motivo:ev==='no_resuelto'?'Faltan pasos':''});
+    const row=sent.at(-1);
+    assert.strictEqual(row.length,13);
+    assert.strictEqual(row[2],ev);
+    assert.strictEqual(row[4],caso);
+    assert.strictEqual(row[10],'');
+    if(ev==='no_resuelto')assert.strictEqual(row[9],'Faltan pasos');
+  }
+  assert.strictEqual(sent.length,6);
+  console.log('Auditoria de casos OK');
+}
+{const st={},ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
+const V=new Function('fetch','localStorage','location',src+';FORM.url="";return {track,pending,VEV}')(()=>Promise.resolve(),ls,{search:'',pathname:'/ruta-whatsapp-api/v2/',protocol:'https:',host:'notashelpcenter-stack.github.io'});
+V.track('respuesta',{tema:'otp',caso:'012345678901234567'});
+assert.strictEqual(V.pending().length,1);assert.ok(!st['waRuta.ev'],'v2 no deja eventos en la cola compartida');
+assert.ok(V.VEV.endsWith('-v2'),'v2 se distingue en la columna versión');}
+{const ev=[];for(let i=0;i<3000;i++)ev.push({id:'e'+i,t:new Date().toISOString(),x:i%2});
+const st={'waRuta.ev':JSON.stringify(ev)},ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};
+const C=new Function('fetch','localStorage',src+';FORM.url="";return {track,pending}')(()=>Promise.resolve(),ls);
+for(let i=0;i<10;i++)C.track('nota',{caso:'123456789012345'});
+assert.strictEqual(C.pending().length,1510,'el tope descarta primero los enviados');}
+{const ev=[];for(let i=0;i<120;i++)ev.push({id:'p'+i,t:new Date().toISOString(),x:0});
+const st={'waRuta.ev':JSON.stringify(ev)},ls={getItem:k=>st[k]??null,setItem:(k,v)=>{st[k]=String(v)}};let calls=0;
+const R=new Function('fetch','localStorage','location','navigator',src+';return {retryPending,pending}')(()=>{calls++;return Promise.resolve()},ls,{search:'',pathname:'/ruta-whatsapp-api/',protocol:'https:',host:'notashelpcenter-stack.github.io'},{onLine:true});
+R.retryPending().then(()=>{assert.strictEqual(calls,120,'el reintento sigue por tandas hasta vaciar');assert.strictEqual(R.pending().length,0);console.log('metricas.test v2: OK')});}

@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="wa">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- CSP (2 dic 2026, auditoría): solo scripts propios y envíos al Google Form. Los sha256 son de los 2 scripts en línea:
      si se edita uno, recalcular (pruebas/csp.test.js falla si no coinciden). style 'unsafe-inline' porque el código usa style="". -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3m/Daig5RQMUIVHZqiti976l05jaeo10xG6fBldCnJs=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://docs.google.com https://*.googleusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3m/Daig5RQMUIVHZqiti976l05jaeo10xG6fBldCnJs=' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://docs.google.com/forms/d/e/1FAIpQLSfyXXsJfp1_QZpi1OUwhNVlVUIS5yOqGO6iW8kOx0p8ILHZIw/formResponse; object-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Sin referrer (auditoría 2 dic 2026): los sitios enlazados no se enteran de que existe la herramienta. -->
 <meta name="referrer" content="no-referrer">
 <title>Ruta WhatsApp API</title>
@@ -188,7 +188,7 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 .codr{min-height:30px;font-size:12.5px;padding:2px 10px;margin:4px 0;font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-</head>
+<link rel="stylesheet" href="ruta.css?v=20261225b"></head>
 <body>
 <header class="band">
 <svg viewBox="0 0 1200 260" preserveAspectRatio="none" aria-hidden="true">
@@ -199,16 +199,16 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 </g>
 </svg>
 <div class="wrap hrow">
-<div class="htxt">
+<div class="htxt"><strong class="brand"><svg viewBox="0 0 36 36" width="34" height="34"><rect width="36" height="36" fill="#6545df" rx="11"/><path d="M10 26V15a5 5 0 015-5h7a4 4 0 010 8h-6l9 9" fill="none" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="26" r="3" fill="#81f4cf"/></svg>Ruta</strong>
 <!-- Ícono fuera del h1: applyUI() reescribe el h1 al cambiar de idioma y lo borraría. -->
 <svg class="wab" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path fill="#25D366" d="M16 2.5A13.5 13.5 0 0 0 4.3 22.7L2.5 29.5l7-1.8A13.5 13.5 0 1 0 16 2.5z"/><path fill="#fff" d="M11.5 9h5.6c2.6 0 4.2 1.3 4.2 3.4 0 1.4-.8 2.4-2 2.8 1.6.3 2.6 1.5 2.6 3.1 0 2.4-1.8 3.7-4.6 3.7h-5.8V9zm3 2.3v3h2.2c1.1 0 1.7-.5 1.7-1.5s-.6-1.5-1.7-1.5h-2.2zm0 5.2v3.3h2.6c1.2 0 1.9-.6 1.9-1.7s-.7-1.6-1.9-1.6h-2.6z"/></svg>
-<h1 data-i="h1">WhatsApp API<span class="hsub">: orientar bien, sin adivinar</span></h1>
+<a class="home" id="home" href="#library" title="Ir al inicio" aria-label="Ir al inicio: WhatsApp API"><svg class="walogo" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path fill="#25D366" d="M16 2.5A13.5 13.5 0 0 0 4.3 22.7L2.5 29.5l7-1.8A13.5 13.5 0 1 0 16 2.5z"/><path fill="#fff" transform="translate(8.6 8.6) scale(.62)" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><h1 data-i="h1">WhatsApp API<span class="hsub">: orientar bien, sin adivinar</span></h1></a>
 <span class="stat" id="stat" hidden></span>
 </div>
 <div class="hact">
-<nav aria-label="Secciones" id="nav"><a href="#notesec" data-i="nv1">Nota interna</a><a href="#codesec" data-dlg data-i="nv2">Códigos de error</a></nav>
+<nav aria-label="Secciones" id="nav"><a href="#notesec" data-i="nv1">Nota interna</a></nav>
 <button type="button" id="palb"><span data-i="palB">Buscar</span> <kbd>Ctrl+K</kbd></button>
-<button type="button" id="theme">Modo oscuro</button>
+<button id="analytics"></button><button type="button" id="theme">Modo oscuro</button>
 <button type="button" id="uilang">Ver em português</button>
 </div>
 </div>
@@ -221,17 +221,17 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 <div class="calert" id="calert" role="status" hidden></div>
 <div class="tool">
 <div class="panel" id="pmsg">
-<div class="lrow"><label for="ncase" data-i="lncase">Paso 1: Número de caso</label><button type="button" id="newc">Nuevo caso</button></div>
+<div id="formTitle"></div><div class="lrow"><label for="ncase" data-i="lncase">Paso 1: Número de caso</label><button type="button" id="newc">Nuevo caso</button></div>
 <div class="casew"><input type="text" id="ncase" autocomplete="off" aria-describedby="hcase" aria-required="true" inputmode="numeric"><p class="hint" id="hcase" data-i="hcase">Solo números. Obligatorio para ver y copiar la respuesta. La nota interna usa este mismo número.</p></div>
 <label for="msg" data-i="lmsg">Mensaje del cliente</label>
 <textarea id="msg" data-p="msg" placeholder="Ej.: mi plantilla fue rechazada y no sé por qué / meu número foi bloqueado na API / error 131047"></textarea>
 <p class="hint" data-i="hint1">Funciona en español, portugués e inglés. Si el mensaje trae un número de error, arriba aparece qué significa.</p>
 <h2 class="sub" data-i="hsug">Temas sugeridos</h2>
 <div class="cats" id="sug"><span class="hint">Escribe o pega un mensaje para ver sugerencias.</span></div>
-<details class="all" id="allbox" open><summary data-i="hall">Todos los temas</summary><div class="cats" id="all"></div></details>
+<details class="all" id="allbox"><summary data-i="hall">Todos los temas</summary><div class="cats" id="all"></div></details>
 </div>
 
-<div class="panel" id="route">
+<div id="library"></div><div class="panel" id="route">
 <div class="empty" data-i="empty1">Elige un tema o pega un mensaje.<br>Aquí aparecerá la ruta: qué es, qué preguntar, la respuesta y los enlaces.</div>
 </div>
 <p class="sr" id="rstat" role="status"></p>
@@ -250,9 +250,9 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 </div>
 <h3 data-i="hnl">Enlaces utilizados</h3>
 <div id="nlinks"></div>
-<div class="mlink">
-<div><label for="nlu" data-i="lnlu">Otro enlace (opcional)</label><input type="url" id="nlu" autocomplete="off" placeholder="https://"></div>
-<div><label for="nll" data-i="lnll">Nombre (opcional)</label><input type="text" id="nll" autocomplete="off"></div>
+<datalist id="guideUrls"></datalist><div class="mlink">
+<div><label for="nlu" data-i="lnlu">Otro enlace (opcional)</label><input type="url" id="nlu" list="guideUrls" autocomplete="off" placeholder="https://"></div>
+<div hidden><label for="nll" data-i="lnll">Nombre (opcional)</label><input type="text" id="nll" autocomplete="off"></div>
 <button type="button" id="nla" data-i="nla">Agregar enlace</button>
 </div>
 <label for="nwhy" style="margin-top:14px" data-i="lnwhy">Por qué se usaron</label>
@@ -297,26 +297,33 @@ kbd{font:600 11px/1 system-ui,sans-serif;border:1px solid var(--line);border-bot
 <footer class="band"><div class="wrap"><p data-i="meta1">Enlaces oficiales revisados el 24 nov 2026. Meta cambia su documentación: si un enlace falla, usa la portada de la documentación.</p><p data-i="foot">Esta herramienta solo orienta hacia recursos públicos de Meta. No diagnostica cuentas ni reemplaza el soporte oficial de la plataforma. Antes de usarla con clientes, valida con tu supervisor que compartir estos enlaces está dentro de la política de tu operación.</p></div></footer>
 
 <!-- ?v= obliga a GitHub Pages a servir la versión nueva (ya sirvió un temas5.js viejo); subirlo junto con VER de metricas.js -->
-<script src="enlaces.js?v=20261225a"></script>
-<script src="temas1.js?v=20261225a"></script>
-<script src="temas2.js?v=20261225a"></script>
-<script src="temas3.js?v=20261225a"></script>
-<script src="temas4.js?v=20261225a"></script>
-<script src="temas5.js?v=20261225a"></script>
-<script src="cortas.js?v=20261225a"></script>
-<script src="codigos.js?v=20261225a"></script>
-<script src="pt1.js?v=20261225a"></script>
-<script src="pt2.js?v=20261225a"></script>
-<script src="pt3.js?v=20261225a"></script>
-<script src="pt4.js?v=20261225a"></script>
-<script src="comunidad.js?v=20261225a"></script>
-<script src="rutascod.js?v=20261225a"></script>
-<script src="metricas.js?v=20261225a"></script>
-<script src="triaje.js?v=20261225a"></script>
-<script src="busqueda.js?v=20261225a"></script>
-<script src="app.js?v=20261225a"></script>
-<dialog id="pal" aria-labelledby="palh"><p id="palh" class="sub">Busca un tema o un código de error</p><input type="text" id="palq" role="combobox" aria-expanded="true" aria-controls="pall" aria-autocomplete="list" autocomplete="off" aria-labelledby="palh"><ul id="pall" role="listbox"></ul><p class="hint" id="palk"></p></dialog>
-<script src="paleta.js?v=20261225a"></script>
-<script src="casos.js?v=20261225a"></script>
-</body>
+<script src="enlaces.js?v=20261225b"></script>
+<script src="temas1.js?v=20261225b"></script>
+<script src="temas2.js?v=20261225b"></script>
+<script src="temas3.js?v=20261225b"></script>
+<script src="temas4.js?v=20261225b"></script>
+<script src="temas5.js?v=20261225b"></script>
+<script src="cortas.js?v=20261225b"></script>
+<script src="codigos.js?v=20261225b"></script>
+<script src="pt1.js?v=20261225b"></script>
+<script src="pt2.js?v=20261225b"></script>
+<script src="pt3.js?v=20261225b"></script>
+<script src="pt4.js?v=20261225b"></script>
+<script src="comunidad.js?v=20261225b"></script>
+<script src="rutascod.js?v=20261225b"></script>
+<script src="metricas.js?v=20261225b"></script>
+<script src="triaje.js?v=20261225b"></script>
+<script src="busqueda.js?v=20261225b"></script>
+<script src="seguridad.js?v=20261225b"></script>
+<script src="lectura.js?v=20261225b"></script>
+<script src="app.js?v=20261225b"></script>
+<dialog id="pal" aria-labelledby="palh"><p id="palh" class="sub">Busca un tema o un código de error</p><input type="text" id="palq" role="combobox" aria-expanded="true" aria-controls="pall" aria-autocomplete="list" autocomplete="off" aria-labelledby="palh"><span id="palStatus" class="sr" role="status"></span><ul id="pall" role="listbox" aria-labelledby="palh"></ul><p class="hint" id="palk"></p></dialog>
+<script src="paleta.js?v=20261225b"></script>
+<script src="casos.js?v=20261225b"></script>
+<script src="areas.js?v=20261225b"></script><script src="demo.js?v=20261225b"></script><script src="csat.js?v=20261225b"></script><script src="panel.js?v=20261225b"></script></body>
 </html>
+
+
+
+
+
