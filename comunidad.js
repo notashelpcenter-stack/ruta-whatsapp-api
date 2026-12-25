@@ -24,7 +24,7 @@ numero:[
         'M:Ele precisa continuar usando o app no telefone principal: se ficar inativo uns 14 dias, a conexão cai.',
         'M:Para desconectar: no app WhatsApp Business, Configurações > Conta > Business Platform > "Desconectar conta".',
         'Não desinstalar o app para desconectar: 360dialog e Wati dizem que isso corta ou quebra a conexão.']},
- src:[['Coexistencia: usar el número en la app y en la API','https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users','m'],['360dialog: WhatsApp Coexistence','https://docs.360dialog.com/docs/hub/embedded-signup/whatsapp-coexistence'],['Wati: problemas comunes de coexistencia','https://support.wati.io/en/articles/11875544-troubleshooting-whatsapp-coexistence-signup-process-common-issues-and-how-to-resolve-them']],
+ src:[['Coexistencia: usar el número en la app y en la API','https://developers.facebook.com/documentation/business-messaging/whatsapp/embedded-signup/onboarding-business-app-users','m']],
  rev:'2026-11-25'},
 {p:{es:'No puede volver a registrar el número en la API',
     pt:'Não consegue registrar o número de novo na API'},
@@ -59,7 +59,7 @@ portafolio:[
         'Os guias que pedem desativar a verificação em duas etapas, esperar o status "transferred" e apagar o número da conta antiga são do modelo anterior: a 360dialog marcou o seu como "em revisão" e tanto a 360dialog quanto a respond.io dizem que a migração não está mais disponível.',
         'Ao trocar de provedor, respond.io e Tenashi recomendam conectar primeiro o novo e remover depois o anterior, porque qualquer provedor com acesso pode cancelar o registro do número.',
         'Os modelos não passam sozinhos: a respond.io indica copiá-los pelo WhatsApp Manager ("Copiar") para a conta de mensagens de destino.']},
- src:[['Nuevo modelo de cuentas: mover números','https://developers.facebook.com/documentation/business-messaging/whatsapp/account-model-evolution','m'],['Migración de números entre proveedores (aviso del nuevo modelo)','https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/support/migrating-phone-numbers-among-solution-partners-via-embedded-signup','m'],['Códigos de error: 2388103','https://developers.facebook.com/docs/whatsapp/business-management-api/error-codes','m'],['360dialog: registrar y portar un número','https://360dialog.com/blog/register-port-whatsapp-number/'],['360dialog: mover números entre Business Managers (en revisión)','https://docs.360dialog.com/partner/waba-management/phone-number-and-hosting/moving-numbers-between-business-managers'],['respond.io: sumar un proveedor a un número conectado','https://respond.io/help/whatsapp/phone-number-migration-to-respond-io-whatsapp-business-platform-api'],['Tenashi: cambiar de proveedor sin perder el número','https://usetenashi.com/blog/switch-whatsapp-api-provider']],
+ src:[['Nuevo modelo de cuentas: mover números','https://developers.facebook.com/documentation/business-messaging/whatsapp/account-model-evolution','m'],['Migración de números entre proveedores (aviso del nuevo modelo)','https://developers.facebook.com/documentation/business-messaging/whatsapp/solution-providers/support/migrating-phone-numbers-among-solution-partners-via-embedded-signup','m'],['Códigos de error: 2388103','https://developers.facebook.com/docs/whatsapp/business-management-api/error-codes','m']],
  rev:'2026-11-26'}],
 tecnico:[
 {p:{es:'Los mensajes llegan sin el número de teléfono del cliente (nombres de usuario de WhatsApp)',pt:'As mensagens chegam sem o número de telefone do cliente (nomes de usuário do WhatsApp)'},
@@ -87,7 +87,7 @@ plantillas:[
         'M:Acompanhar o status nas abas "Em análise", "Sem alteração" e "Revertida".',
         'M:Se não for revertido: um modelo de utilidade não pode ter nada promocional. Criar um novo só com a informação do pedido e mandar a promoção em outro modelo de marketing.',
         'M:Avisar que o uso indevido repetido da categoria utilidade pode bloquear a criação de modelos de utilidade e as análises por 7 dias (30 se repetir).']},
- src:[['Categorías de plantillas y revisión de categoría','https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization','m'],['Qiscus: cómo apelar la categoría','https://support.qiscus.com/hc/en-us/articles/1747210550039-How-to-Appeal-a-WhatsApp-Template-Category']],
+ src:[['Categorías de plantillas y revisión de categoría','https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/template-categorization','m']],
  rev:'2026-11-25'}],
 errores:[
 {p:{es:'El marketing no les llega a algunos clientes (error 131049)',pt:'O marketing não chega para alguns clientes (erro 131049)'},
@@ -101,6 +101,6 @@ errores:[
         'M:Se o cliente responder, o marketing enviado dentro da janela aberta por essa resposta não conta para o teto.',
         'M:A Meta não publica o número exato do teto: ele se ajusta sozinho com o tempo. O "2 por dia" que circula não é oficial.',
         'M:Se os clientes afetados têm número dos Estados Unidos: hoje o WhatsApp não entrega modelos de marketing para esses números.']},
- src:[['Límite de marketing por usuario (131049)','https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits','m'],['Klaviyo: límites de marketing por usuario','https://help.klaviyo.com/hc/en-us/articles/46890922548507']],
+ src:[['Límite de marketing por usuario (131049)','https://developers.facebook.com/documentation/business-messaging/whatsapp/templates/marketing-templates/per-user-limits','m']],
  rev:'2026-11-25'}]
 };
