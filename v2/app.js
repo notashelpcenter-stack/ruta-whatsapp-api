@@ -125,7 +125,7 @@ function communityNotice(faq=false){
 function comBlock(id){
   const cm=COM[id];if(!cm)return'';
   return `<section id="frequentCases" tabindex="-1" class="com faq" aria-labelledby="comh"><h3 id="comh">${faqIcon}<span>${tr('comH')}</span></h3>
-${communityNotice(true)}
+${cm.some(x=>x.s[ui].some(s=>!s.startsWith('M:')))?communityNotice(true):''}
 ${cm.map(x=>`<details><summary>${esc(x.p[ui])}</summary><ol role="list">${x.s[ui].map(s=>{const m=s.startsWith('M:');return `<li><span class="${m?'tm':'tc'}">${tr(m?'tm':'tc')}</span> ${esc(m?s.slice(2):s)}</li>`}).join('')}</ol>
 <p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(x.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
 <ul class="links">${x.src.map(([t,u,o])=>`<li><span class="${o?'tm':'tc'}">${tr(o?'tm':'tc')}</span> ${o?referenceLink(u,t):communityLink(u,t)}${o&&guideHost(u)?`<button type="button" data-cu="${esc(u)}" data-ct="${esc('[Meta] '+t)}">${tr('cl')}</button>`:''}</li>`).join('')}</ul></details>`).join('')}</section>`;
@@ -349,11 +349,13 @@ function openCodeRoute(n){
 }
 // Lo que reporta la comunidad sobre el código: solo guía para el analista, sin enlaces (6 dic 2026).
 function codCom(c){
-  const r=c.cod&&CODES.find(x=>x[0]===c.cod),tip=r&&CR(r)[4];if(!tip)return'';
+  const m=c.cod&&CODCOM[c.cod];if(!m)return'';
   const heading=ui==='pt'?'Sugestão para o analista':'Sugerencia para el analista';
   return `<section class="com analyst-tip" aria-labelledby="comh">
 <h3 id="comh">${heading}<span class="tc">${esc(tr('comB'))}</span></h3>
-<p class="analyst-action">${esc(tip)}</p>
+${m[ui].map(t=>`<p class="analyst-action">${esc(t)}</p>`).join('')}
+<p class="hint">${tr('comSrc')} · ${tr('comRev')} ${new Date(m.rev+'T12:00').toLocaleDateString(tr('loc'))}</p>
+<ul class="links">${m.src.map(([t,u])=>`<li><span class="tc">${tr('tc')}</span> ${communityLink(u,t)}</li>`).join('')}</ul>
 ${communityNotice()}</section>`;
 }
 function openCodes(q){if(q){$('code').value=q;autoCode=true;renderCodes()}$('codesec').showModal()}
@@ -371,7 +373,7 @@ function renderCodes(){
   const list=CODES.map(r=>({r,d:CR(r)})).filter(x=>!q||x.r[0].includes(q)||norm(x.d.slice(1).join(' ')).includes(q));
   $('ccount').textContent=q?`${list.length} ${tr('of')} ${CODES.length} ${tr('codes')}`:`${CODES.length} ${tr('codes')}`;
   // Sin resultados se muestra el texto buscado como búsqueda, no en la columna de código (auditoría 25 nov 2026).
-  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${d[3]?`<span class="tc tm">${esc(tr('offB'))}</span> `:''}${esc(d[3])}</td><td>${d[4]?`<span class="tc">${esc(tr('comB'))}</span> `+esc(d[4]):''}</td><td>${referenceLink(L[r[5]][1],lab(r[5]))}</td></tr>`).join(''):`<tr><td colspan="5" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} ${referenceLink(L.err[1],tr('search'))}</td></tr>`;
+  $('codes').querySelector('tbody').innerHTML=list.length?list.map(({r,d})=>`<tr><td>${esc(d[0])}<br><span class="hint" style="font-weight:400">${esc(d[1])}</span>${hasRoute(r[0])?'<br>'+codBtn(r[0]):''}</td><td>${esc(d[2])}</td><td>${d[3]?`<span class="tc tm">${esc(tr('offB'))}</span> `:''}${esc(d[3])}</td><td>${referenceLink(L[r[5]][1],lab(r[5]))}</td></tr>`).join(''):`<tr><td colspan="4" style="white-space:normal;font-weight:400;color:var(--ink)">«${esc(q)}»: ${tr('notin')} ${referenceLink(L.err[1],tr('search'))}</td></tr>`;
 }
 let tm;$('msg').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(suggest,200)});
 // Si ya se copió una respuesta y el pegado reemplaza todo el mensaje, es el cliente siguiente: antes quedaban su
