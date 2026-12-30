@@ -9,7 +9,7 @@ const areas=[{id:'wa',name:'WhatsApp API',groups:[
 ]}];
 const txt=(es,pt)=>ui==='pt'?pt:es;
 const glyph=(d)=>`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-let areaIndex=0,tab=Number(sessionStorage.getItem('rutaTab'))||0;
+let areaIndex=0,tab=0;try{tab=Number(sessionStorage.getItem('rutaTab'))||0}catch(e){}
 const areaFor=id=>areas.find(a=>a.groups.some(g=>g[2].split(' ').includes(id)))||areas[0];
 function areaControl(){
  const heading=document.querySelector('.htxt h1');
@@ -34,7 +34,7 @@ function library(){
  <div class="topics"><div class="rail" role="tablist" aria-orientation="vertical" aria-label="${txt('Categorías','Categorias')}">${gs.map((x,i)=>`<button role="tab" id="tab${i}" aria-controls="pane" aria-selected="${i===tab}" tabindex="${i===tab?0:-1}" style="--tone:light-dark(${x[6]})">${glyph(x[3])}${txt(x[4],x[5])}</button>`).join('')}</div>
  <div class="pane" id="pane" role="tabpanel" aria-labelledby="tab${tab}" style="--tone:light-dark(${g[6]})"><h3><span>${glyph(g[3])}</span>${txt(g[0],g[1])}</h3>${g[2]?g[2].split(' ').map(id=>`<button data-c="${id}">${esc(F(C.find(c=>c.id===id),'t'))}<i>›</i></button>`).join(''):`<p>${txt('Pega o escribe el código en el buscador de arriba: los códigos aparecen primero.','Cole ou digite o código na busca acima: os códigos aparecem primeiro.')}</p><button id="allCodes">${txt(`Ver los ${CODES.length} códigos`,`Ver os ${CODES.length} códigos`)}<i>›</i></button>`}</div></div>`;
 }
-const pickTab=i=>{tab=i;sessionStorage.setItem('rutaTab',i);library();$('tab'+i).focus()};
+const pickTab=i=>{tab=i;try{sessionStorage.setItem('rutaTab',i)}catch(e){}library();$('tab'+i).focus()};
 $('library').onclick=e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.role==='tab')pickTab(+b.id.slice(3));
@@ -70,7 +70,7 @@ $('library').oninput=e=>{
 };
 $('library').addEventListener('compositionend',e=>{if(e.target.id==='heroq')e.target.dispatchEvent(new Event('input',{bubbles:true}))});
 document.addEventListener('click',e=>{
- if(e.target.closest('#uilang,#theme'))refreshShell();
+ if(e.composedPath().some(n=>n.id==='uilang'||n.id==='theme'))refreshShell();
  if(e.target.closest('#homeGuide')){autoCur=false;emptyRoute('');library();$('library').scrollIntoView()}
  if(e.target.closest('#home')){e.preventDefault();autoCur=false;emptyRoute('');library();scrollTo({top:0,behavior:'smooth'})}
 });
